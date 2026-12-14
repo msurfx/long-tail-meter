@@ -67,6 +67,7 @@ export type NewsItem = {
   url: string;
   publishedAt: string;
   summary: string;
+  image: string | null;
   coinIds: string[];
   narratives: string[];
   lean: "bullish" | "bearish" | "neutral";
@@ -89,6 +90,17 @@ export type Thesis = {
   hypeRisk: string[]; // coin ids: attention far ahead of liquidity
 };
 
+export type Pick = {
+  coinId: string;
+  call: "Momentum" | "Early money" | "Narrative play";
+  conviction: number; // the meter
+  thesis: string;
+  evidence: { label: string; value: string }[];
+  headlines: { title: string; url: string; source: string; lean: string }[];
+  xSearch: string; // live X search for the cashtag
+  xVoices: string; // the same search limited to accounts that move meme narratives
+};
+
 export type Dashboard = {
   updatedAt: string;
   hasKey: boolean;
@@ -98,4 +110,5 @@ export type Dashboard = {
   alerts: Alert[];
   news: NewsSummary;
   thesis: Thesis;
+  picks: Pick[];
 };

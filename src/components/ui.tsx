@@ -67,10 +67,13 @@ export function Card({
   );
 }
 
-export function CardTitle({ children, sub }: { children: React.ReactNode; sub?: React.ReactNode }) {
+export function CardTitle({ children, sub, icon: Icon }: { children: React.ReactNode; sub?: React.ReactNode; icon?: React.ComponentType<{ className?: string }> }) {
   return (
     <div className="mb-3">
-      <h2 className="font-chalk text-base leading-tight tracking-tight">{children}</h2>
+      <h2 className="font-chalk text-base leading-tight tracking-tight flex items-center gap-2">
+        {Icon && <Icon className="w-4 h-4 text-[#b388ff]" />}
+        {children}
+      </h2>
       {sub && <p className="text-xs text-white/50 mt-1">{sub}</p>}
     </div>
   );

@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { TokenImg } from "./ui";
+import { Loader2, SendHorizontal } from "lucide-react";
 
 type SlimCoin = { id: string; symbol: string; image: string | null; meter: number };
 type Msg = { role: "user" | "assistant"; content: string; coinIds?: string[]; streaming?: boolean };
@@ -165,8 +166,8 @@ export default function AskPanel({ compact = false }: { compact?: boolean }) {
           placeholder="Why is $PENGU moving? What's next in AI memes?"
           className="flex-1 bg-transparent text-sm outline-none placeholder:text-white/30"
         />
-        <button disabled={busy} className="rounded-lg sol-gradient px-3 py-1 text-xs font-bold text-black disabled:opacity-50">
-          {busy ? "…" : "Ask"}
+        <button disabled={busy} className="inline-flex items-center gap-1 rounded-lg sol-gradient px-3 py-1 text-xs font-bold text-black disabled:opacity-50">
+          {busy ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <><SendHorizontal className="w-3.5 h-3.5" /> Ask</>}
         </button>
       </form>
       {mode && <div className="mt-1 text-[10px] mono text-white/35">{mode === "claude" ? "Answered by Claude from live board data" : "Built-in analyst · live board data"}</div>}

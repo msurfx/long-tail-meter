@@ -1,13 +1,15 @@
 import Link from "next/link";
 import SolanaLogo from "./SolanaLogo";
+import { BellRing, Gauge, LayoutDashboard, Newspaper, Table2, Target, Trophy, Wallet } from "lucide-react";
 
 const NAV = [
-  { href: "/", label: "Overview", icon: "◎" },
-  { href: "/#feed", label: "Narrative feed", icon: "✦" },
-  { href: "/#leaderboards", label: "Top per pillar", icon: "★" },
-  { href: "/#coins", label: "Coins and filters", icon: "☰" },
-  { href: "/#alerts", label: "Live alerts", icon: "⚡" },
-  { href: "/bag", label: "Score my bag", icon: "◈" },
+  { href: "/", label: "Overview", icon: LayoutDashboard },
+  { href: "/#picks", label: "Top picks", icon: Target },
+  { href: "/#feed", label: "Narrative feed", icon: Newspaper },
+  { href: "/#leaderboards", label: "Top per pillar", icon: Trophy },
+  { href: "/#coins", label: "Coins and filters", icon: Table2 },
+  { href: "/#alerts", label: "Live alerts", icon: BellRing },
+  { href: "/bag", label: "Score my bag", icon: Wallet },
 ];
 
 export default function Sidebar() {
@@ -27,13 +29,13 @@ export default function Sidebar() {
             href={n.href}
             className="flex items-center gap-3 rounded-xl border-2 border-transparent px-3 py-2 font-medium hover:bg-white/5 hover:text-white text-white/75 hover: transition"
           >
-            <span className="w-5 text-center">{n.icon}</span>
+            <n.icon className="w-4 h-4 text-white/60" />
             {n.label}
           </Link>
         ))}
       </nav>
       <div className="mt-auto card p-4 text-sm text-white/70" style={{ "--accent": "#9945ff" } as React.CSSProperties}>
-        <div className="font-chalk text-base leading-none mb-1">How it scores</div>
+        <div className="font-chalk text-base leading-none mb-1 flex items-center gap-2"><Gauge className="w-4 h-4 text-[#14f195]" />How it scores</div>
         <p>Meter = 35% attention + 40% liquidity + 25% narrative. Each signal is ranked against the other coins on the board.</p>
       </div>
       <a href="https://www.coingecko.com/en/api" target="_blank" rel="noreferrer" className="text-xs text-white/60 hover:text-white">

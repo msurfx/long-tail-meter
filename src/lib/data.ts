@@ -1,7 +1,7 @@
 import { cg, hasKey, pool } from "./coingecko";
 import { NARRATIVES, SOLANA_MEME_CATEGORY, TOKENIZED_STOCK_CATEGORY, narrativeByKey } from "./narratives";
 import { pct, usd } from "./format";
-import type { Alert, Coin, Dashboard, Market, NarrativeStat, NewsSummary, Onchain, Pillar, Signal, Thesis } from "./types";
+import type { Alert, Coin, Dashboard, Market, NarrativeStat, NewsSummary, Onchain, Pick, Pillar, Signal, Thesis } from "./types";
 import { getNews } from "./news";
 
 // ---------- CoinGecko response shapes (only the fields we use) ----------
@@ -194,7 +194,7 @@ export async function getDashboard(): Promise<Dashboard> {
 
   coins.sort((a, b) => b.meter - a.meter);
   const news = await getNews(coins);
-  return {
+  const out: Dashboard = {
     updatedAt: new Date().toISOString(),
     hasKey,
     coins,
@@ -203,7 +203,10 @@ export async function getDashboard(): Promise<Dashboard> {
     alerts: buildAlerts(coins, narratives),
     news,
     thesis: buildThesis(coins, narratives, market, news),
+    picks: [],
   };
+  out.picks = buildPicks(out);
+  return out;
 }
 
 // ---------- scoring ----------
@@ -385,4 +388,42 @@ function buildThesis(coins: Coin[], narratives: NarrativeStat[], market: Market,
     .map((c) => c.id);
 
   return { headline, points, earlyMoney, hypeRisk };
+}
+
+// ---------- top picks ----------
+const VOICES = ["blknoiz06", "MustStopMurad", "aeyakovenko", "CryptoKaleo", "frankdegods"];
+
+/** The calls the board is making right now, each with the evidence behind it. */
+function buildPicks(d: Dashboard): Pick[] {
+  const byId = new Map(d.coins.map((c) => [c.id, c]));
+  const chosen: { c: Coin; call: Pick["call"] }[] = [];
+  for (const c of d.coins.slice(0, 3)) chosen.push({ c, call: c.driver === "narrative" ? "Narrative play" : "Momentum" });
+  for (const id of d.thesis.earlyMoney) {
+    const c = byId.get(id);
+    if (c && !chosen.some((x) => x.c.id === id) && chosen.length < 5) chosen.push({ c, call: "Early money" });
+  }
+  return chosen.map(({ c, call }) => {
+    const strong = c.pillars
+      .flatMap((p) => p.signals)
+      .filter((s) => s.score != null && s.score >= 60)
+      .sort((a, b) => (b.score ?? 0) - (a.score ?? 0))
+      .slice(0, 4)
+      .map((s) => ({ label: s.label, value: s.value }));
+    const headlines = d.news.items
+      .filter((n) => n.coinIds.includes(c.id) || n.narratives.some((k) => c.narratives.includes(k)))
+      .slice(0, 3)
+      .map((n) => ({ title: n.title, url: n.url, source: n.source, lean: n.lean }));
+    const tag = encodeURIComponent(`$${c.symbol}`);
+    const voices = encodeURIComponent(`$${c.symbol} (${VOICES.map((v) => `from:${v}`).join(" OR ")})`);
+    return {
+      coinId: c.id,
+      call,
+      conviction: c.meter,
+      thesis: c.why,
+      evidence: strong.length ? strong : c.pillars.map((p) => ({ label: p.label, value: `${Math.round(p.score)}/100` })),
+      headlines,
+      xSearch: `https://x.com/search?q=${tag}&f=live`,
+      xVoices: `https://x.com/search?q=${voices}&f=live`,
+    };
+  });
 }

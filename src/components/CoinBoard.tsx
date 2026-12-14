@@ -1,5 +1,6 @@
 "use client";
 
+import { LayoutGrid, List } from "lucide-react";
 import { useMemo, useState } from "react";
 import type { Coin } from "@/lib/types";
 import { NARRATIVES, narrativeByKey } from "@/lib/narratives";
@@ -79,7 +80,7 @@ export default function CoinBoard({ coins }: { coins: Coin[] }) {
               className="px-3 py-1 text-sm font-bold"
               style={{ background: view === v ? "#9945ff" : "transparent", color: view === v ? "#fff" : "#e8eaf2" }}
             >
-              {v === "grid" ? "▦ Grid" : "☰ List"}
+              <span className="inline-flex items-center gap-1.5">{v === "grid" ? <><LayoutGrid className="w-3.5 h-3.5" /> Grid</> : <><List className="w-3.5 h-3.5" /> List</>}</span>
             </button>
           ))}
         </div>

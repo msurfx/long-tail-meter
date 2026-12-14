@@ -8,6 +8,7 @@ import { useCallback, useEffect, useState } from "react";
 import { ChalkRing } from "@/components/Chalk";
 import { Attribution, Card, CardTitle, Change, PILLAR_STROKES, TokenImg } from "@/components/ui";
 import { usd } from "@/lib/format";
+import { ClipboardPaste, Wallet } from "lucide-react";
 
 type SlimCoin = {
   id: string; symbol: string; name: string; image: string | null; mint: string | null;
@@ -97,7 +98,7 @@ export default function BagPage() {
 
       <div className="grid gap-6 md:grid-cols-2 pt-3">
         <Card fill="#b388ff" badge={1}>
-          <CardTitle>Connect a wallet</CardTitle>
+          <CardTitle icon={Wallet}>Connect a wallet</CardTitle>
           {publicKey ? (
             <div className="flex flex-col gap-2">
               <div className="text-sm break-all">Connected: {publicKey.toBase58()}</div>
@@ -126,7 +127,7 @@ export default function BagPage() {
           )}
         </Card>
         <Card fill="#14f195" badge={2}>
-          <CardTitle>Or paste an address</CardTitle>
+          <CardTitle icon={ClipboardPaste}>Or paste an address</CardTitle>
           <form
             className="flex gap-2"
             onSubmit={(e) => {

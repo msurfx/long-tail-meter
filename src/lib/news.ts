@@ -60,6 +60,12 @@ async function fetchFeed(source: string, url: string) {
         url: tag(block, "link") || (block.match(/<guid[^>]*>([^<]+)<\/guid>/)?.[1] ?? ""),
         publishedAt: new Date(tag(block, "pubDate") || Date.now()).toISOString(),
         summary: tag(block, "description").slice(0, 220),
+        image:
+          block.match(/<media:content[^>]+url="([^"]+)"/i)?.[1] ??
+          block.match(/<media:thumbnail[^>]+url="([^"]+)"/i)?.[1] ??
+          block.match(/<enclosure[^>]+url="([^"]+)"[^>]*type="image/i)?.[1] ??
+          block.match(/<img[^>]+src="([^"]+)"/i)?.[1] ??
+          null,
       }))
       .filter((x) => x.title && x.url);
   } catch {

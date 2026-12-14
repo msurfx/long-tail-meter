@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { ArrowLeft } from "lucide-react";
 import { notFound } from "next/navigation";
 import { getDashboardCached } from "@/lib/cached";
 import { relatedCoins } from "@/lib/data";
@@ -25,8 +26,8 @@ export default async function CoinPage({ params }: { params: Promise<{ id: strin
 
   return (
     <div className="flex flex-col gap-8 max-w-[1300px] mx-auto">
-      <Link href="/" className="text-sm opacity-70 hover:opacity-100">
-        ← Back to the board
+      <Link href="/" className="text-sm opacity-70 hover:opacity-100 inline-flex items-center gap-1.5">
+        <ArrowLeft className="w-4 h-4" /> Back to the board
       </Link>
 
       {/* Header + meter */}

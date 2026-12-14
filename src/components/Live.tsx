@@ -65,7 +65,7 @@ export function TickerTape() {
         {c.image && <TokenImg src={c.image} symbol={c.symbol} size={16} />}
         <span className="font-semibold">{c.symbol}</span>
         <span className="mono text-white/80">{usd(price, 4)}</span>
-        {ch != null && <span className={`mono ${ch >= 0 ? "text-[#14f195]" : "text-[#ff5c8a]"}`}>{ch >= 0 ? "▲" : "▼"} {Math.abs(ch).toFixed(1)}%</span>}
+        {ch != null && <span className={`mono ${ch >= 0 ? "text-[#14f195]" : "text-[#ff5c8a]"}`}>{ch >= 0 ? "+" : "−"}{Math.abs(ch).toFixed(1)}%</span>}
       </Link>
     );
   });
