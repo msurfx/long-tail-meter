@@ -87,7 +87,7 @@ export default function BagPage() {
   return (
     <div className="flex flex-col gap-8 max-w-[1100px] mx-auto">
       <div>
-        <h1 className="font-chalk text-5xl md:text-6xl leading-none">
+        <h1 className="font-chalk text-3xl md:text-5xl leading-tight">
           Score my <span className="sol-text">bag</span>
         </h1>
         <p className="opacity-75 mt-2 max-w-2xl">
@@ -165,7 +165,7 @@ export default function BagPage() {
             <ul className="mt-5 flex flex-col divide-y divide-white/10">
               {holdings.map((h) => (
                 <li key={h.id} className="py-3 flex flex-wrap items-center gap-3">
-                  <TokenImg src={h.image} symbol={h.symbol} size={34} />
+                  <TokenImg src={h.image} symbol={h.symbol} size={34} href={`/coin/${h.id}`} />
                   <Link href={`/coin/${h.id}`} className="font-bold w-24 hover:underline">
                     {h.symbol}
                   </Link>

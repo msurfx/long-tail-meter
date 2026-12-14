@@ -7,7 +7,22 @@ export const PILLAR_COLORS = { attention: "#ffd6e7", liquidity: "#c9f7df", narra
 export const PILLAR_STROKES = { attention: "#ff8fab", liquidity: "#14f195", narrative: "#b27bff" } as const;
 
 /** Token picture, with a chalk initial when the coin has no logo. */
-export function TokenImg({ src, symbol, size = 28 }: { src: string | null | undefined; symbol: string; size?: number }) {
+export function TokenImg({ src, symbol, size = 28, href }: { src: string | null | undefined; symbol: string; size?: number; href?: string }) {
+  const img = <TokenPic src={src} symbol={symbol} size={size} />;
+  if (!href) return img;
+  const external = href.startsWith("http");
+  return external ? (
+    <a href={href} target="_blank" rel="noreferrer" title={symbol} className="shrink-0 hover:scale-110 transition">
+      {img}
+    </a>
+  ) : (
+    <Link href={href} title={`Open ${symbol}`} className="shrink-0 hover:scale-110 transition">
+      {img}
+    </Link>
+  );
+}
+
+function TokenPic({ src, symbol, size }: { src: string | null | undefined; symbol: string; size: number }) {
   if (src && !src.includes("missing")) {
     return (
       <img
@@ -55,7 +70,7 @@ export function Card({
 export function CardTitle({ children, sub }: { children: React.ReactNode; sub?: React.ReactNode }) {
   return (
     <div className="mb-3">
-      <h2 className="font-chalk text-3xl leading-none">{children}</h2>
+      <h2 className="font-chalk text-lg leading-tight">{children}</h2>
       {sub && <p className="text-xs opacity-70 mt-1">{sub}</p>}
     </div>
   );

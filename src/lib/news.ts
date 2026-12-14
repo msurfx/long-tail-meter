@@ -1,0 +1,132 @@
+// Live narrative feed from free, public crypto news RSS feeds.
+// Each headline is tagged with the board's coins and narratives it mentions and given a
+// bullish / bearish lean from a simple keyword lexicon. No paid APIs, no scraping.
+
+import type { Coin, NewsItem, NewsSummary } from "./types";
+import { NARRATIVES } from "./narratives";
+
+const FEEDS = [
+  { source: "Cointelegraph", url: "https://cointelegraph.com/rss" },
+  { source: "Decrypt", url: "https://decrypt.co/feed" },
+  { source: "CoinDesk", url: "https://www.coindesk.com/arc/outboundfeeds/rss/" },
+];
+
+const BULL = ["surge", "surges", "soar", "soars", "rally", "rallies", "jump", "jumps", "gain", "gains", "record", "all-time high", "ath", "pump", "pumps", "breakout", "inflow", "inflows", "approve", "approved", "approval", "launch", "launches", "partnership", "bullish", "buy", "buys", "adopt", "adoption", "rebound", "rebounds", "climb", "climbs", "spike", "spikes", "boost", "upgrade", "listing", "lists", "accumulate", "whale buys"];
+const BEAR = ["crash", "crashes", "plunge", "plunges", "drop", "drops", "fall", "falls", "slump", "slumps", "hack", "hacked", "exploit", "breach", "lawsuit", "sues", "sell-off", "selloff", "outflow", "outflows", "liquidation", "liquidations", "fear", "ban", "bans", "scam", "rug", "rugpull", "bearish", "dump", "dumps", "decline", "declines", "tumble", "tumbles", "warning", "delist", "fraud", "probe", "slide", "slides", "loses", "loss"];
+
+const NARRATIVE_WORDS: Record<string, string[]> = {
+  ai: [" ai ", "artificial intelligence", "ai agent", "agents", "nvidia", "openai", "anthropic"],
+  dog: ["dog", "doge", "shiba", "bonk", "wif"],
+  cat: ["cat ", "cats", "popcat", "mew"],
+  frog: ["frog", "pepe"],
+  politics: ["trump", "election", "politic", "congress", "white house", "senate", "melania"],
+  celebrity: ["celebrity", "kanye", "influencer"],
+  pumpfun: ["pump.fun", "pumpfun", "pump fun"],
+};
+const MEME_WORDS = ["memecoin", "meme coin", "meme", "solana", "sol ", "dex", "pump.fun"];
+
+const decode = (s: string) =>
+  s
+    .replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, "$1")
+    .replace(/<[^>]+>/g, " ")
+    .replace(/&amp;/g, "&")
+    .replace(/&quot;/g, '"')
+    .replace(/&#39;|&#8217;|&rsquo;/g, "'")
+    .replace(/&#8216;|&lsquo;/g, "'")
+    .replace(/&#822[01];|&[lr]dquo;/g, '"')
+    .replace(/&lt;/g, "<")
+    .replace(/&gt;/g, ">")
+    .replace(/&nbsp;/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+
+const tag = (block: string, name: string) => {
+  const m = block.match(new RegExp(`<${name}[^>]*>([\\s\\S]*?)</${name}>`, "i"));
+  return m ? decode(m[1]) : "";
+};
+
+async function fetchFeed(source: string, url: string) {
+  try {
+    const res = await fetch(url, { headers: { "user-agent": "Mozilla/5.0 (NarrativeMeter RSS reader)" }, next: { revalidate: 300 } });
+    if (!res.ok) return [];
+    const xml = await res.text();
+    return xml
+      .split(/<item[\s>]/i)
+      .slice(1)
+      .slice(0, 40)
+      .map((block) => ({
+        source,
+        title: tag(block, "title"),
+        url: tag(block, "link") || (block.match(/<guid[^>]*>([^<]+)<\/guid>/)?.[1] ?? ""),
+        publishedAt: new Date(tag(block, "pubDate") || Date.now()).toISOString(),
+        summary: tag(block, "description").slice(0, 220),
+      }))
+      .filter((x) => x.title && x.url);
+  } catch {
+    return [];
+  }
+}
+
+function countHits(text: string, words: string[]) {
+  let n = 0;
+  for (const w of words) {
+    const re = new RegExp(`\\b${w.replace(/[.*+?^${}()|[\]\\]/g, "\\$&").trim()}\\b`, "i");
+    if (re.test(text)) n++;
+  }
+  return n;
+}
+
+export async function getNews(coins: Coin[]): Promise<NewsSummary> {
+  const raw = (await Promise.all(FEEDS.map((f) => fetchFeed(f.source, f.url)))).flat();
+  const seen = new Set<string>();
+  const dayAgo = Date.now() - 48 * 3600e3;
+
+  const items: NewsItem[] = raw
+    .filter((r) => {
+      const k = r.title.toLowerCase();
+      if (seen.has(k)) return false;
+      seen.add(k);
+      return Date.parse(r.publishedAt) > dayAgo;
+    })
+    .map((r) => {
+      const text = ` ${r.title} ${r.summary} `.toLowerCase();
+      const coinIds = coins
+        .filter((c) => {
+          const sym = c.symbol.toLowerCase();
+          const name = c.name.toLowerCase();
+          return (
+            text.includes(`$${sym}`) ||
+            (sym.length >= 3 && new RegExp(`\\b${sym.replace(/[^a-z0-9]/g, "")}\\b`).test(text) && !["the", "act", "giga", "cat"].includes(sym)) ||
+            (name.length >= 5 && text.includes(name))
+          );
+        })
+        .map((c) => c.id);
+      const narratives = NARRATIVES.filter((n) => countHits(text, NARRATIVE_WORDS[n.key] ?? []) > 0).map((n) => n.key);
+      const bull = countHits(text, BULL);
+      const bear = countHits(text, BEAR);
+      const lean: NewsItem["lean"] = bull > bear ? "bullish" : bear > bull ? "bearish" : "neutral";
+      const memeRelevance = countHits(text, MEME_WORDS) + coinIds.length * 2 + narratives.length;
+      return { ...r, coinIds, narratives, lean, relevance: memeRelevance };
+    })
+    .sort((a, b) => Date.parse(b.publishedAt) - Date.parse(a.publishedAt));
+
+  const bullish = items.filter((i) => i.lean === "bullish").length;
+  const bearish = items.filter((i) => i.lean === "bearish").length;
+  const byNarrative = NARRATIVES.map((n) => {
+    const hits = items.filter((i) => i.narratives.includes(n.key));
+    const b = hits.filter((i) => i.lean === "bullish").length;
+    const s = hits.filter((i) => i.lean === "bearish").length;
+    return { key: n.key, label: n.label, color: n.color, count: hits.length, lean: hits.length ? (b - s) / hits.length : 0 };
+  })
+    .filter((x) => x.count > 0)
+    .sort((a, b) => b.count - a.count);
+
+  return {
+    items,
+    sources: [...new Set(items.map((i) => i.source))],
+    bullish,
+    bearish,
+    neutral: items.length - bullish - bearish,
+    byNarrative,
+  };
+}

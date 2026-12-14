@@ -1,10 +1,10 @@
 import type { Metadata } from "next";
-import { Caveat, Space_Grotesk } from "next/font/google";
+import { Space_Grotesk } from "next/font/google";
 import "./globals.css";
 import Sidebar from "@/components/Sidebar";
 import WalletProviders from "@/components/WalletProviders";
 
-const caveat = Caveat({ variable: "--font-caveat", subsets: ["latin"], weight: ["500", "700"] });
+
 const grotesk = Space_Grotesk({ variable: "--font-grotesk", subsets: ["latin"], weight: ["400", "500", "700"] });
 
 export const metadata: Metadata = {
@@ -15,7 +15,7 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
     <html lang="en">
-      <body className={`${caveat.variable} ${grotesk.variable} font-sans antialiased`}>
+      <body className={`${grotesk.variable} font-sans antialiased`}>
         <WalletProviders>
           <div className="flex min-h-screen">
             <Sidebar />

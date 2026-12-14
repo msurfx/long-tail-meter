@@ -29,7 +29,8 @@ function Paths({ drawable, delay = 0, animate = true }: { drawable: Drawable; de
   );
 }
 
-const chalk = (o: Options = {}): Options => ({ roughness: 1.4, bowing: 0.8, stroke: "#f4f1e8", strokeWidth: 2.2, seed: 7, ...o });
+// Clean strokes: roughness 0 gives smooth lines; the draw-in animation stays.
+const chalk = (o: Options = {}): Options => ({ stroke: "#f4f1e8", strokeWidth: 2.2, seed: 7, ...o, roughness: 0, bowing: 0, fillStyle: "solid" });
 
 /** A chalk line chart. series: arrays of y values on a shared x axis. */
 export function ChalkLines({
@@ -147,7 +148,7 @@ export function ChalkRing({ value, size = 76, color = "#14f195", label }: { valu
 export function ChalkBar({ value, color = "#9945ff", width = 160, height = 14 }: { value: number | null; color?: string; width?: number; height?: number }) {
   const v = value == null ? 0 : Math.max(0, Math.min(100, value));
   const d = useMemo(
-    () => gen.rectangle(1, 2, Math.max(2, (v / 100) * (width - 2)), height - 4, chalk({ stroke: color, fill: color, fillStyle: "hachure", hachureGap: 3, strokeWidth: 1.4, roughness: 0.8 })),
+    () => gen.rectangle(1, 2, Math.max(2, (v / 100) * (width - 2)), height - 4, chalk({ stroke: color, fill: color, strokeWidth: 1.4, roughness: 0.8 })),
     [v, color, width, height],
   );
   return (
@@ -165,7 +166,7 @@ export function ChalkColumns({
   width = 520,
   height = 230,
 }: {
-  items: { label: string; value: number; color: string; image?: string | null }[];
+  items: { id?: string; label: string; value: number; color: string; image?: string | null }[];
   target?: number;
   width?: number;
   height?: number;
@@ -193,7 +194,8 @@ export function ChalkColumns({
         hot zone {target}+
       </text>
       {drawables.map((d, i) => (
-        <g key={i} className="chalk-fade" style={{ animationDelay: `${i * 0.06}s` }}>
+        <a key={i} href={items[i].id ? `/coin/${items[i].id}` : undefined} aria-label={`Open ${items[i].label}`}>
+        <g className="chalk-fade cursor-pointer" style={{ animationDelay: `${i * 0.06}s` }}>
           <Paths drawable={d} animate={false} />
           <text x={pad.l + i * bw + bw / 2} y={y(items[i].value) - 5} textAnchor="middle" fontSize={12} fontWeight={700} fill="#f4f1e8">
             {items[i].value}
@@ -205,6 +207,7 @@ export function ChalkColumns({
             {items[i].label}
           </text>
         </g>
+        </a>
       ))}
     </svg>
   );

@@ -1,7 +1,8 @@
 import { cg, hasKey, pool } from "./coingecko";
 import { NARRATIVES, SOLANA_MEME_CATEGORY, TOKENIZED_STOCK_CATEGORY, narrativeByKey } from "./narratives";
 import { pct, usd } from "./format";
-import type { Alert, Coin, Dashboard, Market, NarrativeStat, Onchain, Pillar, Signal } from "./types";
+import type { Alert, Coin, Dashboard, Market, NarrativeStat, NewsSummary, Onchain, Pillar, Signal, Thesis } from "./types";
+import { getNews } from "./news";
 
 // ---------- CoinGecko response shapes (only the fields we use) ----------
 type MarketRow = {
@@ -142,7 +143,7 @@ export async function getDashboard(): Promise<Dashboard> {
     sol: sol?.solana ? { price: sol.solana.usd, change24h: sol.solana.usd_24h_change } : null,
     tradfi: {
       basketChange,
-      leaders: stockRows.slice(0, 6).map((s) => ({ symbol: s.symbol.toUpperCase(), name: s.name, change: s.price_change_percentage_24h ?? null, image: s.image })),
+      leaders: stockRows.slice(0, 6).map((s) => ({ id: s.id, symbol: s.symbol.toUpperCase(), name: s.name, change: s.price_change_percentage_24h ?? null, image: s.image })),
     },
   };
 
@@ -191,13 +192,17 @@ export async function getDashboard(): Promise<Dashboard> {
     };
   });
 
+  coins.sort((a, b) => b.meter - a.meter);
+  const news = await getNews(coins);
   return {
     updatedAt: new Date().toISOString(),
     hasKey,
-    coins: coins.sort((a, b) => b.meter - a.meter),
+    coins,
     narratives,
     market,
     alerts: buildAlerts(coins, narratives),
+    news,
+    thesis: buildThesis(coins, narratives, market, news),
   };
 }
 
@@ -300,7 +305,7 @@ function buildAlerts(coins: Coin[], narratives: NarrativeStat[]): Alert[] {
       alerts.push({ kind: "thin", title: `${c.symbol} thin liquidity`, body: `only ${usd(o.liquidityUsd)} in pools for a ${usd(c.marketCap)} market cap`, coinId: c.id });
   }
   const best = [...narratives].filter((x) => x.change24h != null).sort((a, b) => (b.change24h ?? 0) - (a.change24h ?? 0))[0];
-  if (best) alerts.unshift({ kind: "narrative", title: `${best.label} lead the narratives`, body: `${pct(best.change24h)} category market cap in 24h` });
+  if (best) alerts.unshift({ kind: "narrative", title: `${best.label} leads the narratives`, body: `${pct(best.change24h)} category market cap in 24h` });
   const order: Alert["kind"][] = ["narrative", "spike", "trending", "buyers", "turnover", "thin"];
   return alerts.sort((a, b) => order.indexOf(a.kind) - order.indexOf(b.kind)).slice(0, 8);
 }
@@ -319,4 +324,65 @@ export function relatedCoins(coin: Coin, all: Coin[], limit = 6): Coin[] {
     .sort((a, b) => b.rank - a.rank)
     .slice(0, limit)
     .map((x) => x.c);
+}
+
+// ---------- thesis ----------
+/** The "so what": a short market read built from the board, the news lean and TradFi. */
+function buildThesis(coins: Coin[], narratives: NarrativeStat[], market: Market, news: NewsSummary): Thesis {
+  const score = (c: Coin, k: Coin["driver"]) => c.pillars.find((p) => p.key === k)?.score ?? 0;
+  const live = narratives.filter((n) => n.coinCount > 0);
+  const byMove = [...live].filter((n) => n.change24h != null).sort((a, b) => (b.change24h ?? 0) - (a.change24h ?? 0));
+  const byVolume = [...live].sort((a, b) => b.volumeShare - a.volumeShare);
+  const leader = byMove[0];
+  const laggard = byMove[byMove.length - 1];
+  const moneyLed = coins.filter((c) => c.driver === "liquidity").length;
+  const hypeLed = coins.filter((c) => c.driver === "attention").length;
+  const fg = market.fearGreed;
+
+  const riskOff = (market.globalMarketCapChange ?? 0) < 0 && (fg?.value ?? 50) < 40;
+  const riskOn = (market.globalMarketCapChange ?? 0) > 0 && (fg?.value ?? 50) > 55;
+  const headline = riskOff
+    ? leader && (leader.change24h ?? 0) > 0
+      ? `Risk-off market, but the ${leader.label} narrative is bucking it`
+      : "Risk-off market: memes are trading on rotation, not new money"
+    : riskOn
+      ? `Risk-on: the ${leader?.label ?? "meme"} narrative leads the rotation`
+      : `Choppy market: the ${leader?.label ?? "meme"} narrative holds the bid`;
+
+  const points: string[] = [];
+  points.push(
+    `Mood: fear and greed sits at ${fg ? `${fg.value} (${fg.label})` : "n/a"}, the global crypto market is ${pct(market.globalMarketCapChange)} and Solana meme market cap is ${pct(market.memeMarketCapChange)} in 24h.`,
+  );
+  if (leader)
+    points.push(
+      `Narrative: ${leader.label} leads at ${pct(leader.change24h)}${laggard && laggard.key !== leader.key ? ` while ${laggard.label} lags at ${pct(laggard.change24h)}` : ""}. ${byVolume[0] ? `${byVolume[0].label} takes the biggest share of meme volume on the board (${Math.round(byVolume[0].volumeShare * 100)}%).` : ""}`,
+    );
+  points.push(
+    `Flow: ${moneyLed} of ${coins.length} coins are money-led and ${hypeLed} are attention-led. ${moneyLed > hypeLed ? "Real volume is doing more work than hype." : "Hype is running ahead of money, so moves are fragile."}`,
+  );
+  if (news.items.length) {
+    const top = news.byNarrative[0];
+    points.push(
+      `News: ${news.items.length} headlines in the last 48h from ${news.sources.join(", ")} lean ${news.bullish > news.bearish ? "bullish" : news.bearish > news.bullish ? "bearish" : "mixed"} (${news.bullish} bullish, ${news.bearish} bearish)${top ? `, and ${top.label} is the most-covered narrative` : ""}.`,
+    );
+  }
+  if (market.tradfi.basketChange != null) {
+    const nv = market.tradfi.leaders.find((l) => l.symbol.toLowerCase().startsWith("nvda"));
+    points.push(
+      `TradFi: tokenized stocks on Solana are ${pct(market.tradfi.basketChange)} as a basket${nv ? `, with ${nv.symbol} at ${pct(nv.change)}, the tell for AI coins` : ""}.`,
+    );
+  }
+
+  const earlyMoney = [...coins]
+    .filter((c) => score(c, "liquidity") - score(c, "attention") >= 30)
+    .sort((a, b) => score(b, "liquidity") - score(b, "attention") - (score(a, "liquidity") - score(a, "attention")))
+    .slice(0, 4)
+    .map((c) => c.id);
+  const hypeRisk = [...coins]
+    .filter((c) => score(c, "attention") - score(c, "liquidity") >= 15)
+    .sort((a, b) => score(b, "attention") - score(b, "liquidity") - (score(a, "attention") - score(a, "liquidity")))
+    .slice(0, 4)
+    .map((c) => c.id);
+
+  return { headline, points, earlyMoney, hypeRisk };
 }

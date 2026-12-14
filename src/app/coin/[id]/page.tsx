@@ -32,12 +32,12 @@ export default async function CoinPage({ params }: { params: Promise<{ id: strin
       <div className="grid gap-6 lg:grid-cols-12 pt-3">
         <Card className="lg:col-span-4 flex flex-col items-center text-center" badge={rank}>
           <TokenImg src={coin.image} symbol={coin.symbol} size={72} />
-          <h1 className="font-chalk text-5xl mt-2 leading-none">{coin.name}</h1>
+          <h1 className="font-chalk text-3xl mt-2 leading-tight">{coin.name}</h1>
           <div className="opacity-70">{coin.symbol}</div>
           <div className="my-4">
             <ChalkRing value={coin.meter} size={150} color={PILLAR_STROKES[coin.driver]} label="Narrative meter" />
           </div>
-          <div className="font-chalk text-2xl">Narrative Meter</div>
+          <div className="font-chalk text-lg">Narrative Meter</div>
           <div className="text-sm opacity-70 capitalize">Driven by {coin.driver}</div>
           <div className="mt-3">
             <NarrativeChips coin={coin} />

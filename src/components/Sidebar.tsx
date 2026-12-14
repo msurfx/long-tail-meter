@@ -3,6 +3,7 @@ import SolanaLogo from "./SolanaLogo";
 
 const NAV = [
   { href: "/", label: "Overview", icon: "◎" },
+  { href: "/#feed", label: "Narrative feed", icon: "✦" },
   { href: "/#leaderboards", label: "Top per pillar", icon: "★" },
   { href: "/#coins", label: "Coins and filters", icon: "☰" },
   { href: "/#alerts", label: "Live alerts", icon: "⚡" },
@@ -15,8 +16,8 @@ export default function Sidebar() {
       <Link href="/" className="flex items-center gap-3">
         <SolanaLogo size={34} />
         <div>
-          <div className="font-chalk text-3xl leading-none">Narrative</div>
-          <div className="font-chalk text-3xl leading-none sol-text">Meter</div>
+          <div className="font-chalk text-xl leading-none">Narrative</div>
+          <div className="font-chalk text-xl leading-none sol-text">Meter</div>
         </div>
       </Link>
       <nav className="flex flex-col gap-2">
@@ -32,7 +33,7 @@ export default function Sidebar() {
         ))}
       </nav>
       <div className="mt-auto card card-light bg-[var(--color-butter)]! p-4 text-sm">
-        <div className="font-chalk text-2xl leading-none mb-1">How it scores</div>
+        <div className="font-chalk text-base leading-none mb-1">How it scores</div>
         <p>Meter = 35% attention + 40% liquidity + 25% narrative. Each signal is ranked against the other coins on the board.</p>
       </div>
       <a href="https://www.coingecko.com/en/api" target="_blank" rel="noreferrer" className="text-xs text-white/60 hover:text-white">

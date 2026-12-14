@@ -58,7 +58,35 @@ export type Market = {
   globalMarketCapChange: number | null;
   fearGreed: { value: number; label: string } | null;
   sol: { price: number; change24h: number } | null;
-  tradfi: { basketChange: number | null; leaders: { symbol: string; name: string; change: number | null; image: string | null }[] };
+  tradfi: { basketChange: number | null; leaders: { id: string; symbol: string; name: string; change: number | null; image: string | null }[] };
+};
+
+export type NewsItem = {
+  source: string;
+  title: string;
+  url: string;
+  publishedAt: string;
+  summary: string;
+  coinIds: string[];
+  narratives: string[];
+  lean: "bullish" | "bearish" | "neutral";
+  relevance: number;
+};
+
+export type NewsSummary = {
+  items: NewsItem[];
+  sources: string[];
+  bullish: number;
+  bearish: number;
+  neutral: number;
+  byNarrative: { key: string; label: string; color: string; count: number; lean: number }[];
+};
+
+export type Thesis = {
+  headline: string;
+  points: string[];
+  earlyMoney: string[]; // coin ids: liquidity leading attention
+  hypeRisk: string[]; // coin ids: attention far ahead of liquidity
 };
 
 export type Dashboard = {
@@ -68,4 +96,6 @@ export type Dashboard = {
   narratives: NarrativeStat[];
   market: Market;
   alerts: Alert[];
+  news: NewsSummary;
+  thesis: Thesis;
 };

@@ -17,6 +17,9 @@ A meme coin trader who sees a coin pumping and wants to know, before buying, whe
   - **Attention:** CoinGecko trending searches, Solana trending pools, community sentiment votes, watchlist counts.
   - **Liquidity:** pool liquidity, DEX volume, turnover (volume ÷ liquidity), buys vs sells in 24h.
   - **Narrative:** the coin's narrative category momentum (AI memes, dogs, cats, political...), the global market, the fear and greed index, and TradFi through tokenized stocks on Solana (xStocks: NVDAx for AI coins, SPYx for political coins).
+- **Market thesis:** a live read of the market (mood, leading narrative, money vs hype, news lean, TradFi) plus two lists: *Early money* (liquidity ahead of attention) and *Hype risk* (attention ahead of liquidity).
+- **Narrative feed:** live headlines from Cointelegraph, Decrypt and CoinDesk RSS, tagged with the coins and narratives they mention and a bullish / bearish lean.
+- **Voices on X:** latest posts from accounts that move meme narratives (Ansem, Murad, toly, Solana, CoinGecko) through X's official embed. They are shown, not scored: scoring X posts needs the paid X API.
 - **"Why it trended" card:** one plain sentence built only from live numbers.
 - **Niche filters:** by narrative, by what drives the move (attention-led, money-led, narrative-led), TradFi-linked, and fresh pools.
 - **Leaderboards:** top 10 coins for each pillar.
@@ -77,11 +80,11 @@ Get a free Demo key at <https://www.coingecko.com/en/api/pricing> (Demo plan, no
 
 ## Stack
 
-Next.js 15 (App Router, TypeScript), Tailwind CSS 4, rough.js for the chalk-drawn charts, Solana wallet adapter and `@solana/web3.js`.
+Next.js 15 (App Router, TypeScript), Tailwind CSS 4, rough.js for the animated SVG charts, Solana wallet adapter and `@solana/web3.js`.
 
 ## Notes and limits
 
-- X (Twitter) data is not used: the X API is paid. Attention comes from free CoinGecko signals instead.
+- X posts are embedded with X's free official widget and are not scored, because the X API is paid. The Attention pillar uses free CoinGecko signals, and news lean comes from public RSS feeds.
 - Scores rank coins against each other on the current board. They are a pattern read, not financial advice.
 
 Data by [CoinGecko](https://www.coingecko.com/en/api).
