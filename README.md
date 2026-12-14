@@ -20,6 +20,8 @@ A meme coin trader who sees a coin pumping and wants to know, before buying, whe
 - **Market thesis:** a live read of the market (mood, leading narrative, money vs hype, news lean, TradFi) plus two lists: *Early money* (liquidity ahead of attention) and *Hype risk* (attention ahead of liquidity).
 - **Narrative feed:** live headlines from Cointelegraph, Decrypt and CoinDesk RSS, tagged with the coins and narratives they mention and a bullish / bearish lean.
 - **Voices on X:** latest posts from accounts that move meme narratives (Ansem, Murad, toly, Solana, CoinGecko) through X's official embed. They are shown, not scored: scoring X posts needs the paid X API.
+- **Meter AI chat:** ask about any coin, narrative, early money, hype risk, the news or stocks. A built-in analyst answers from the live board for free; set `ANTHROPIC_API_KEY` and Claude (`claude-opus-5-5`) writes the answer from the same live data instead.
+- **Live prices:** a CoinGecko-style ticker tape and price cells that refresh every 30 seconds and flash on each tick.
 - **"Why it trended" card:** one plain sentence built only from live numbers.
 - **Niche filters:** by narrative, by what drives the move (attention-led, money-led, narrative-led), TradFi-linked, and fresh pools.
 - **Leaderboards:** top 10 coins for each pillar.
@@ -42,6 +44,7 @@ CoinGecko is the only market data source. Every number on screen comes from it.
 | `/simple/price` | SOL price |
 | `/coins/markets?category=xstocks-ecosystem` | TradFi signal: tokenized stocks on Solana |
 | `/onchain/networks/solana/tokens/multi/{mints}?include=top_pools` | Liquidity pillar: pool liquidity, DEX volume, buys and sells (needs a key) |
+| `/simple/price` (every 30s) | Live prices and 24h change for the ticker tape and price cells |
 | `/onchain/networks/solana/trending_pools` | Attention: coins whose pools are trending on Solana (needs a key) |
 
 Calls run on the server only (the key never reaches the browser) and are cached by Next.js for 5 minutes to 6 hours, so a page view costs no API calls once warm. "Data by CoinGecko" attribution appears on every page.
@@ -69,7 +72,7 @@ Get a free Demo key at <https://www.coingecko.com/en/api/pricing> (Demo plan, no
 ## Deploy to Vercel
 
 1. Import the GitHub repo in Vercel (framework: Next.js, no settings to change).
-2. Add the environment variable `COINGECKO_DEMO_API_KEY` with your Demo key. Optionally add `NEXT_PUBLIC_SOLANA_RPC_URL`.
+2. Add the environment variable `COINGECKO_DEMO_API_KEY` with your Demo key. Optionally add `NEXT_PUBLIC_SOLANA_RPC_URL`, and `ANTHROPIC_API_KEY` to have Claude answer in the chat.
 3. Deploy.
 
 ## Screenshots

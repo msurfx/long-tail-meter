@@ -65,7 +65,7 @@ export default function XVoices() {
             key={a.handle}
             onClick={() => setActive(a)}
             className="pill"
-            style={{ background: active.handle === a.handle ? "#e6dcff" : "transparent", color: active.handle === a.handle ? "#111" : "#f4f1e8", borderColor: active.handle === a.handle ? "#000" : "#f4f1e855" }}
+            style={{ background: active.handle === a.handle ? "#b388ff" : "transparent", color: active.handle === a.handle ? "#111" : "#f4f1e8", borderColor: active.handle === a.handle ? "#000" : "#f4f1e855" }}
           >
             {a.name}
           </button>

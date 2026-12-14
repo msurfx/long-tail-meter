@@ -5,6 +5,8 @@ import { ChalkColumns, ChalkLines, ChalkRing } from "@/components/Chalk";
 import CoinBoard from "@/components/CoinBoard";
 import NewsFeed from "@/components/NewsFeed";
 import XVoices from "@/components/XVoices";
+import AskPanel from "@/components/AskPanel";
+import { LiveChange, LivePrice } from "@/components/Live";
 import SolanaLogo from "@/components/SolanaLogo";
 import { Attribution, Card, CardTitle, Change, CoinLink, PILLAR_COLORS, PILLAR_STROKES, TokenImg } from "@/components/ui";
 import type { Alert, Coin } from "@/lib/types";
@@ -12,12 +14,12 @@ import type { Alert, Coin } from "@/lib/types";
 export const revalidate = 300;
 
 const ALERT_STYLE: Record<Alert["kind"], { bg: string; icon: string }> = {
-  narrative: { bg: "#e6dcff", icon: "◆" },
-  spike: { bg: "#ffd6e7", icon: "▲" },
-  trending: { bg: "#fff1b8", icon: "★" },
-  buyers: { bg: "#c9f7df", icon: "＋" },
-  turnover: { bg: "#cfe8ff", icon: "↻" },
-  thin: { bg: "#ffe0c2", icon: "!" },
+  narrative: { bg: "#b388ff", icon: "◆" },
+  spike: { bg: "#ff5c8a", icon: "▲" },
+  trending: { bg: "#ffd166", icon: "★" },
+  buyers: { bg: "#14f195", icon: "＋" },
+  turnover: { bg: "#4cc9f0", icon: "↻" },
+  thin: { bg: "#ff9f45", icon: "!" },
 };
 
 export default async function Home() {
@@ -26,7 +28,7 @@ export default async function Home() {
 
   if (!coins.length) {
     return (
-      <Card fill="#fff1b8" className="max-w-xl mx-auto mt-20">
+      <Card fill="#ffd166" className="max-w-xl mx-auto mt-20">
         <CardTitle>The board is empty right now</CardTitle>
         <p>CoinGecko did not return data, most likely a rate limit. Add a free CoinGecko Demo API key (see the README) and refresh in a minute.</p>
       </Card>
@@ -52,12 +54,26 @@ export default async function Home() {
             <SolanaLogo size={28} />
             <span className="font-chalk text-xl">Narrative Meter</span>
           </div>
+          <div className="eyebrow mb-2 flex items-center gap-2"><span className="live-dot" /> Solana meme intelligence · live</div>
           <h1 className="font-chalk text-3xl md:text-5xl leading-tight">
-            Why is that <span className="sol-text">Solana meme</span> pumping?
+            <span className="glitch" data-text="Why is that">Why is that</span> <span className="sol-text">Solana meme</span>{" "}
+            <span className="glitch" data-text="pumping?">pumping?</span>
           </h1>
           <p className="opacity-75 mt-2 max-w-2xl">
             Meme coins move on narratives, and by the time a pump reaches your timeline you are often the exit liquidity. Narrative Meter puts attention, real money flow and the wider story on one screen, so you can tell hype from real flow in seconds.
           </p>
+          <div className="mt-4 grid sm:grid-cols-3 gap-3 max-w-3xl text-xs">
+            {[
+              ["01 · Problem", "Hype, money flow and macro live on different sites, so traders find out late."],
+              ["02 · Signal", "One 0–100 meter per coin from attention, liquidity and narrative, with the reason."],
+              ["03 · Edge", "Catch money arriving before the crowd and skip hype with no liquidity behind it."],
+            ].map(([t, b]) => (
+              <div key={t} className="border-l-2 border-[#9945ff] pl-3">
+                <div className="mono text-[#14f195]">{t}</div>
+                <div className="text-white/60 mt-0.5">{b}</div>
+              </div>
+            ))}
+          </div>
         </div>
         <div className="text-right text-xs opacity-80">
           <div>Updated {new Date(d.updatedAt).toUTCString().slice(17, 22)} UTC · refreshes every 5 min</div>
@@ -67,11 +83,11 @@ export default async function Home() {
 
       {/* KPI tiles */}
       <div className="grid gap-5 grid-cols-2 md:grid-cols-3 xl:grid-cols-6 pt-3">
-        <Card fill="#fff1b8" badge={1} className="col-span-2">
-          <div className="text-xs font-bold uppercase tracking-widest">Narrative of the day</div>
+        <Card fill="#ffd166" badge={1} className="col-span-2">
+          <div className="eyebrow">Narrative of the day</div>
           {hotNarrative ? (
             <>
-              <div className="font-black text-4xl md:text-5xl leading-tight text-[#7a2cf0]">{hotNarrative.label}</div>
+              <div className="font-chalk text-4xl md:text-5xl leading-tight sol-text">{hotNarrative.label}</div>
               <div className="mt-1 flex items-center gap-2 text-sm">
                 <Change v={hotNarrative.change24h} /> category market cap in 24h · {Math.round(hotNarrative.volumeShare * 100)}% of meme volume on the board
               </div>
@@ -102,8 +118,8 @@ export default async function Home() {
           <SolanaLogo size={34} />
           <div>
             <div className="text-xs opacity-70">SOL price</div>
-            <div className="text-2xl font-bold">{usd(market.sol?.price ?? null)}</div>
-            <Change v={market.sol?.change24h} />
+            <div className="text-2xl font-bold">{market.sol ? <LivePrice id="solana" initial={market.sol.price} digits={2} /> : "–"}</div>
+            <LiveChange id="solana" initial={market.sol?.change24h ?? null} />
           </div>
         </Card>
       </div>
@@ -111,9 +127,9 @@ export default async function Home() {
 
       {/* Thesis + why traders use this */}
       <div className="grid gap-6 xl:grid-cols-12">
-        <Card className="xl:col-span-8" fill="#e6dcff">
-          <div className="text-xs font-bold uppercase tracking-[0.25em]">Market thesis right now</div>
-          <h2 className="font-chalk text-2xl md:text-3xl leading-tight mt-2 text-[#5b17c9]">{d.thesis.headline}</h2>
+        <Card className="xl:col-span-8" fill="#b388ff">
+          <div className="eyebrow">Market thesis right now</div>
+          <h2 className="font-chalk text-2xl md:text-3xl leading-tight mt-2">{d.thesis.headline}</h2>
           <ul className="mt-3 flex flex-col gap-2 text-sm">
             {d.thesis.points.map((p, i) => (
               <li key={i} className="flex gap-2">
@@ -125,11 +141,11 @@ export default async function Home() {
           <div className="grid sm:grid-cols-2 gap-3 mt-4">
             {(
               [
-                ["Early money", "Liquidity running ahead of attention: money is in before the crowd.", d.thesis.earlyMoney, "#c9f7df"],
-                ["Hype risk", "Attention running ahead of liquidity: easy to pump, hard to exit.", d.thesis.hypeRisk, "#ffd6e7"],
+                ["Early money", "Liquidity running ahead of attention: money is in before the crowd.", d.thesis.earlyMoney, "#14f195"],
+                ["Hype risk", "Attention running ahead of liquidity: easy to pump, hard to exit.", d.thesis.hypeRisk, "#ff5c8a"],
               ] as const
             ).map(([title, sub, ids, bg]) => (
-              <div key={title} className="rounded-2xl border-2 border-black p-3 shadow-[3px_3px_0_#000]" style={{ background: bg }}>
+              <div key={title} className="rounded-2xl border p-3" style={{ background: `${bg}10`, borderColor: `${bg}44` }}>
                 <div className="font-bold">{title}</div>
                 <div className="text-xs opacity-75 mb-2">{sub}</div>
                 <div className="flex flex-wrap gap-2">
@@ -137,7 +153,7 @@ export default async function Home() {
                   {ids.map((id) => {
                     const c = coins.find((x) => x.id === id)!;
                     return (
-                      <Link key={id} href={`/coin/${id}`} className="flex items-center gap-1.5 rounded-full border-2 border-black bg-white px-2 py-0.5 text-sm font-bold hover:-translate-y-0.5 transition">
+                      <Link key={id} href={`/coin/${id}`} className="flex items-center gap-1.5 rounded-full border border-white/10 bg-white/5 px-2 py-0.5 text-sm font-bold hover:-translate-y-0.5 transition">
                         <TokenImg src={c.image} symbol={c.symbol} size={20} />
                         {c.symbol}
                         <span className="opacity-60 font-medium">{c.meter}</span>
@@ -149,22 +165,15 @@ export default async function Home() {
             ))}
           </div>
         </Card>
-        <Card className="xl:col-span-4">
-          <div className="text-xs font-bold uppercase tracking-[0.25em] opacity-80">Why traders use this</div>
-          <ol className="mt-3 flex flex-col gap-3 text-sm">
-            <li>
-              <div className="font-bold">The problem</div>
-              <div className="opacity-80">Meme coins pump on stories that spread faster than charts. Hype, real money and the macro mood live on different sites, so most traders find out late.</div>
-            </li>
-            <li>
-              <div className="font-bold">What the meter does</div>
-              <div className="opacity-80">It scores every Solana meme coin on attention, liquidity and narrative, and says in one sentence why it is moving.</div>
-            </li>
-            <li>
-              <div className="font-bold">The edge</div>
-              <div className="opacity-80">Spot money arriving before the crowd, avoid hype with no liquidity behind it, and find the next coin in a narrative that is already running.</div>
-            </li>
-          </ol>
+        <Card className="xl:col-span-4" fill="#14f195">
+          <div className="flex items-center justify-between mb-3">
+            <div>
+              <div className="eyebrow">Meter AI</div>
+              <div className="font-chalk text-lg">Ask the board anything</div>
+            </div>
+            <span className="flex items-center gap-1.5 text-[11px] mono text-[#14f195]"><span className="live-dot" />online</span>
+          </div>
+          <AskPanel />
         </Card>
       </div>
 
@@ -182,7 +191,7 @@ export default async function Home() {
               <div className="flex flex-wrap gap-3 mt-2 text-xs">
                 {chartNarratives.map((n) => (
                   <span key={n.key} className="flex items-center gap-1">
-                    <span className="inline-block w-3 h-3 rounded-full border border-black" style={{ background: n.color }} />
+                    <span className="inline-block w-3 h-3 rounded-full border border-white/10" style={{ background: n.color }} />
                     {n.label} {pct(n.index7d[n.index7d.length - 1] - 100)}
                   </span>
                 ))}
@@ -198,7 +207,7 @@ export default async function Home() {
           <div className="flex gap-3 text-xs mt-1">
             {(["attention", "liquidity", "narrative"] as const).map((k) => (
               <span key={k} className="flex items-center gap-1 capitalize">
-                <span className="inline-block w-3 h-3 rounded-sm border border-black" style={{ background: PILLAR_COLORS[k] }} />
+                <span className="inline-block w-3 h-3 rounded-sm border border-white/10" style={{ background: PILLAR_COLORS[k] }} />
                 {k}-led
               </span>
             ))}
@@ -213,7 +222,7 @@ export default async function Home() {
                   <span>{n.label}</span>
                   <span className="font-bold">{(n.volumeShare * 100).toFixed(1)}%</span>
                 </div>
-                <div className="h-2.5 rounded-full bg-white/10 border border-black overflow-hidden">
+                <div className="h-2.5 rounded-full bg-white/10 border border-white/10 overflow-hidden">
                   <div className="h-full" style={{ width: `${Math.max(2, n.volumeShare * 100)}%`, background: n.color }} />
                 </div>
               </div>
@@ -223,7 +232,7 @@ export default async function Home() {
             <div className="font-chalk text-base leading-none mb-1">Community mood</div>
             {bullish != null ? (
               <>
-                <div className="flex h-4 rounded-full overflow-hidden border-2 border-black">
+                <div className="flex h-4 rounded-full overflow-hidden border border-white/10">
                   <div style={{ width: `${bullish}%`, background: "#14f195" }} />
                   <div style={{ width: `${100 - bullish}%`, background: "#ff8fab" }} />
                 </div>
@@ -273,7 +282,7 @@ export default async function Home() {
                     <div className="flex-1 min-w-0">
                       <CoinLink coin={c} size={22} showName />
                     </div>
-                    <div className="w-20 h-2.5 rounded-full bg-black/10 border border-black overflow-hidden hidden sm:block">
+                    <div className="w-20 h-2.5 rounded-full bg-white/10 border border-white/10 overflow-hidden hidden sm:block">
                       <div className="h-full" style={{ width: `${s}%`, background: PILLAR_STROKES[k] }} />
                     </div>
                     <span className="w-8 text-right font-black">{s}</span>
@@ -300,7 +309,7 @@ export default async function Home() {
                 const st = ALERT_STYLE[a.kind];
                 const coin = a.coinId ? coins.find((c) => c.id === a.coinId) : undefined;
                 const inner = (
-                  <div className="rounded-xl border-2 border-black p-3 text-black shadow-[4px_4px_0_0_#000]" style={{ background: st.bg }}>
+                  <div className="rounded-xl border p-3 hover:bg-white/5 transition" style={{ background: `${st.bg}12`, borderColor: `${st.bg}44` }}>
                     <div className="flex items-center gap-2 font-bold text-sm">
                       {coin ? <TokenImg src={coin.image} symbol={coin.symbol} size={20} /> : <span>{st.icon}</span>}
                       {a.title}
@@ -318,7 +327,7 @@ export default async function Home() {
               })}
             </div>
           </Card>
-          <Card fill="#cfe8ff">
+          <Card fill="#4cc9f0">
             <CardTitle sub="Tokenized stocks on Solana, the TradFi signal in the Narrative pillar">Stonks check</CardTitle>
             {market.tradfi.leaders.length ? (
               <ul className="flex flex-col gap-2 text-sm">
@@ -336,8 +345,8 @@ export default async function Home() {
             )}
             <div className="text-xs mt-3">Basket 24h: {pct(market.tradfi.basketChange)}</div>
           </Card>
-          <Card fill="#e6dcff">
-            <div className="text-xs font-bold uppercase tracking-widest">Top of the board</div>
+          <Card fill="#b388ff">
+            <div className="eyebrow">Top of the board</div>
             <div className="flex items-center gap-3 mt-2">
               <TokenImg src={top.image} symbol={top.symbol} size={44} href={`/coin/${top.id}`} />
               <div>
@@ -346,7 +355,7 @@ export default async function Home() {
               </div>
             </div>
             <p className="text-sm mt-2">{top.why}</p>
-            <Link href={`/coin/${top.id}`} className="inline-block mt-3 pill bg-[#9945ff]! text-white! shadow-[3px_3px_0_#000]">
+            <Link href={`/coin/${top.id}`} className="inline-block mt-3 pill bg-[#9945ff]! text-white!">
               Open {top.symbol} →
             </Link>
           </Card>

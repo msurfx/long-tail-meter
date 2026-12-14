@@ -5,7 +5,8 @@ import type { Coin } from "@/lib/types";
 import { NARRATIVES, narrativeByKey } from "@/lib/narratives";
 import { usd } from "@/lib/format";
 import { ChalkSpark } from "./Chalk";
-import { Change, CoinLink, NarrativeChips, PILLAR_STROKES } from "./ui";
+import { CoinLink, NarrativeChips, PILLAR_STROKES } from "./ui";
+import { LiveChange, LivePrice } from "./Live";
 
 type Filter =
   | { type: "all" }
@@ -49,9 +50,9 @@ export default function CoinBoard({ coins }: { coins: Coin[] }) {
       f: { type: "narrative", key: n.key } as Filter,
       color: n.color,
     })),
-    ...(["attention", "liquidity", "narrative"] as const).map((k) => ({ label: DRIVER_LABEL[k], f: { type: "driver", key: k } as Filter, color: "#fff1b8" })),
-    { label: "TradFi-linked", f: { type: "tradfi" }, color: "#cfe8ff" },
-    ...(coins.some((c) => c.onchain?.poolCreatedAt) ? [{ label: "Fresh pools (<30d)", f: { type: "fresh" } as Filter, color: "#e8ffc2" }] : []),
+    ...(["attention", "liquidity", "narrative"] as const).map((k) => ({ label: DRIVER_LABEL[k], f: { type: "driver", key: k } as Filter, color: "#ffd166" })),
+    { label: "TradFi-linked", f: { type: "tradfi" }, color: "#4cc9f0" },
+    ...(coins.some((c) => c.onchain?.poolCreatedAt) ? [{ label: "Fresh pools (<30d)", f: { type: "fresh" } as Filter, color: "#a3ff4c" }] : []),
   ];
 
   return (
@@ -70,13 +71,13 @@ export default function CoinBoard({ coins }: { coins: Coin[] }) {
             </button>
           );
         })}
-        <div className="ml-auto flex rounded-xl border-2 border-black overflow-hidden">
+        <div className="ml-auto flex rounded-xl border border-white/10 overflow-hidden">
           {(["grid", "list"] as const).map((v) => (
             <button
               key={v}
               onClick={() => setView(v)}
               className="px-3 py-1 text-sm font-bold"
-              style={{ background: view === v ? "#9945ff" : "#f4f1e8", color: view === v ? "#fff" : "#111" }}
+              style={{ background: view === v ? "#9945ff" : "transparent", color: view === v ? "#fff" : "#e8eaf2" }}
             >
               {v === "grid" ? "▦ Grid" : "☰ List"}
             </button>
@@ -115,15 +116,15 @@ export default function CoinBoard({ coins }: { coins: Coin[] }) {
                   <td className="py-2 pr-2 w-36">
                     <div className="flex items-center gap-2">
                       <span className="font-bold w-7">{c.meter}</span>
-                      <div className="flex-1 h-2.5 rounded-full bg-white/10 border border-black overflow-hidden">
+                      <div className="flex-1 h-2.5 rounded-full bg-white/10 border border-white/10 overflow-hidden">
                         <div className="h-full" style={{ width: `${c.meter}%`, background: PILLAR_STROKES[c.driver] }} />
                       </div>
                     </div>
                   </td>
                   <td className="py-2 pr-2 hidden md:table-cell opacity-80 whitespace-nowrap">{DRIVER_LABEL[c.driver]}</td>
-                  <td className="py-2 pr-2 text-right tabular-nums">{usd(c.price, 4)}</td>
+                  <td className="py-2 pr-2 text-right"><LivePrice id={c.id} initial={c.price} /></td>
                   <td className="py-2 pr-2 text-right">
-                    <Change v={c.change24h} />
+                    <LiveChange id={c.id} initial={c.change24h} />
                   </td>
                   <td className="py-2 pr-2 text-right tabular-nums hidden md:table-cell">{usd(c.volume24h)}</td>
                   <td className="py-2 hidden 2xl:table-cell">
@@ -137,15 +138,15 @@ export default function CoinBoard({ coins }: { coins: Coin[] }) {
       ) : (
         <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3 pt-3">
           {shown.map((c, i) => (
-            <div key={c.id} className="card card-light p-4" style={{ background: i % 4 === 0 ? "#e6dcff" : i % 4 === 1 ? "#c9f7df" : i % 4 === 2 ? "#fff1b8" : "#ffd6e7" }}>
+            <div key={c.id} className="card p-4" style={{ "--accent": i % 4 === 0 ? "#b388ff" : i % 4 === 1 ? "#14f195" : i % 4 === 2 ? "#ffd166" : "#ff5c8a" } as React.CSSProperties}>
               <span className="badge">{i + 1}</span>
               <div className="flex items-start justify-between gap-2">
                 <CoinLink coin={c} size={36} />
-                <span className="text-3xl font-black">{c.meter}</span>
+                <span className="text-3xl font-bold mono">{c.meter}</span>
               </div>
               <div className="mt-2 flex items-center justify-between">
-                <span className="text-lg font-bold">{usd(c.price, 4)}</span>
-                <Change v={c.change24h} />
+                <LivePrice id={c.id} initial={c.price} className="text-lg font-bold" />
+                <LiveChange id={c.id} initial={c.change24h} />
               </div>
               <div className="mt-2 text-xs opacity-80">{DRIVER_LABEL[c.driver]}</div>
               <div className="mt-2">

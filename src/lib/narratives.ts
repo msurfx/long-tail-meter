@@ -10,13 +10,13 @@ export type Narrative = {
 };
 
 export const NARRATIVES: Narrative[] = [
-  { key: "ai", label: "AI memes", categoryId: "ai-meme-coins", color: "#d9ccff", tradfi: "nvdax" },
-  { key: "dog", label: "Dogs", categoryId: "dog-themed-coins", color: "#fff1b8" },
-  { key: "cat", label: "Cats", categoryId: "cat-themed-coins", color: "#ffd6e7" },
-  { key: "frog", label: "Frogs", categoryId: "frog-themed-coins", color: "#c9f7df" },
-  { key: "politics", label: "Political", categoryId: "politifi", color: "#cfe8ff", tradfi: "spyx" },
-  { key: "celebrity", label: "Celebrity", categoryId: "celebrity-themed-coins", color: "#ffe0c2" },
-  { key: "pumpfun", label: "Pump.fun", categoryId: "pump-fun", color: "#e8ffc2" },
+  { key: "ai", label: "AI memes", categoryId: "ai-meme-coins", color: "#b388ff", tradfi: "nvdax" },
+  { key: "dog", label: "Dogs", categoryId: "dog-themed-coins", color: "#ffd166" },
+  { key: "cat", label: "Cats", categoryId: "cat-themed-coins", color: "#ff5c8a" },
+  { key: "frog", label: "Frogs", categoryId: "frog-themed-coins", color: "#14f195" },
+  { key: "politics", label: "Political", categoryId: "politifi", color: "#4cc9f0", tradfi: "spyx" },
+  { key: "celebrity", label: "Celebrity", categoryId: "celebrity-themed-coins", color: "#ff9f45" },
+  { key: "pumpfun", label: "Pump.fun", categoryId: "pump-fun", color: "#a3ff4c" },
 ];
 
 export const SOLANA_MEME_CATEGORY = "solana-meme-coins";

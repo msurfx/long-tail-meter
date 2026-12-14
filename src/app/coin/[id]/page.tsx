@@ -4,12 +4,13 @@ import { getDashboardCached } from "@/lib/cached";
 import { relatedCoins } from "@/lib/data";
 import { usd } from "@/lib/format";
 import { ChalkBar, ChalkLines, ChalkRing } from "@/components/Chalk";
+import { LiveChange, LivePrice } from "@/components/Live";
 import { Attribution, Card, CardTitle, Change, NarrativeChips, PILLAR_COLORS, PILLAR_STROKES, TokenImg } from "@/components/ui";
 
 export const revalidate = 300;
 
 const WEIGHTS = { attention: 35, liquidity: 40, narrative: 25 };
-const SHELF = ["#e6dcff", "#c9f7df", "#ffd6e7", "#fff1b8", "#cfe8ff", "#ffe0c2"];
+const SHELF = ["#b388ff", "#14f195", "#ff5c8a", "#ffd166", "#4cc9f0", "#ff9f45"];
 
 export default async function CoinPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
@@ -46,8 +47,9 @@ export default async function CoinPage({ params }: { params: Promise<{ id: strin
 
         <Card className="lg:col-span-8">
           <div className="flex flex-wrap items-baseline gap-3">
-            <span className="text-5xl font-black tabular-nums">{usd(coin.price, 4)}</span>
-            <Change v={coin.change24h} />
+            <LivePrice id={coin.id} initial={coin.price} className="text-4xl md:text-5xl font-semibold" />
+            <LiveChange id={coin.id} initial={coin.change24h} />
+            <span className="flex items-center gap-1.5 text-xs mono text-[#14f195]"><span className="live-dot" />LIVE</span>
             <span className="text-sm opacity-70">1h {coin.change1h?.toFixed(1) ?? "–"}% · 7d {coin.change7d?.toFixed(1) ?? "–"}%</span>
           </div>
           <div className="text-sm opacity-70 mt-1">
@@ -71,9 +73,9 @@ export default async function CoinPage({ params }: { params: Promise<{ id: strin
       </div>
 
       {/* Why it trended */}
-      <Card fill="#fff1b8" className="p-6 md:p-8">
-        <div className="text-xs font-bold uppercase tracking-[0.3em]">Why it trended</div>
-        <p className="font-black text-2xl md:text-4xl leading-tight text-[#7a2cf0] mt-3">{coin.why}</p>
+      <Card fill="#ffd166" className="p-6 md:p-8">
+        <div className="eyebrow">Why it trended</div>
+        <p className="font-bold text-2xl md:text-3xl leading-tight sol-text mt-3">{coin.why}</p>
         <p className="text-xs mt-4 opacity-70">Built only from the live numbers below. Not financial advice.</p>
       </Card>
 
@@ -113,7 +115,7 @@ export default async function CoinPage({ params }: { params: Promise<{ id: strin
         <div className="flex gap-4 overflow-x-auto pb-3">
           {related.map((r, i) => (
             <Link key={r.id} href={`/coin/${r.id}`} className="shrink-0 w-40">
-              <div className="rounded-2xl border-3 border-black aspect-square grid place-items-center shadow-[5px_5px_0_#000]" style={{ background: SHELF[i % SHELF.length] }}>
+              <div className="rounded-2xl border border-white/10 aspect-square grid place-items-center" style={{ background: `${SHELF[i % SHELF.length]}14`, borderColor: `${SHELF[i % SHELF.length]}55` }}>
                 <TokenImg src={r.image} symbol={r.symbol} size={72} />
               </div>
               <div className="mt-2 font-bold">{r.symbol}</div>

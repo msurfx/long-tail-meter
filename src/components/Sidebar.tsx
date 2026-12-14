@@ -12,7 +12,7 @@ const NAV = [
 
 export default function Sidebar() {
   return (
-    <aside className="hidden lg:flex w-60 shrink-0 flex-col gap-6 border-r-2 border-black/60 bg-black/20 px-4 py-6 sticky top-0 h-screen">
+    <aside className="hidden lg:flex w-60 shrink-0 flex-col gap-6 border-r border-white/5 bg-black/40 backdrop-blur px-4 py-6 sticky top-0 h-screen">
       <Link href="/" className="flex items-center gap-3">
         <SolanaLogo size={34} />
         <div>
@@ -25,14 +25,14 @@ export default function Sidebar() {
           <Link
             key={n.href}
             href={n.href}
-            className="flex items-center gap-3 rounded-xl border-2 border-transparent px-3 py-2 font-medium hover:border-black hover:bg-[var(--color-lilac)] hover:text-black hover:shadow-[4px_4px_0_0_#000] transition"
+            className="flex items-center gap-3 rounded-xl border-2 border-transparent px-3 py-2 font-medium hover:bg-white/5 hover:text-white text-white/75 hover: transition"
           >
             <span className="w-5 text-center">{n.icon}</span>
             {n.label}
           </Link>
         ))}
       </nav>
-      <div className="mt-auto card card-light bg-[var(--color-butter)]! p-4 text-sm">
+      <div className="mt-auto card p-4 text-sm text-white/70" style={{ "--accent": "#9945ff" } as React.CSSProperties}>
         <div className="font-chalk text-base leading-none mb-1">How it scores</div>
         <p>Meter = 35% attention + 40% liquidity + 25% narrative. Each signal is ranked against the other coins on the board.</p>
       </div>

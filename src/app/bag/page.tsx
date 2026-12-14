@@ -96,19 +96,19 @@ export default function BagPage() {
       </div>
 
       <div className="grid gap-6 md:grid-cols-2 pt-3">
-        <Card fill="#e6dcff" badge={1}>
+        <Card fill="#b388ff" badge={1}>
           <CardTitle>Connect a wallet</CardTitle>
           {publicKey ? (
             <div className="flex flex-col gap-2">
               <div className="text-sm break-all">Connected: {publicKey.toBase58()}</div>
-              <button onClick={() => disconnect()} className="pill self-start bg-white">
+              <button onClick={() => disconnect()} className="pill self-start bg-white/10 text-white">
                 Disconnect
               </button>
             </div>
           ) : installed.length ? (
             <div className="flex flex-wrap gap-2">
               {installed.map((w) => (
-                <button key={w.adapter.name} onClick={() => select(w.adapter.name)} className="flex items-center gap-2 rounded-xl border-2 border-black bg-white px-3 py-2 font-bold shadow-[3px_3px_0_#000]">
+                <button key={w.adapter.name} onClick={() => select(w.adapter.name)} className="flex items-center gap-2 rounded-xl border border-white/10 bg-white/5 px-3 py-2 font-bold">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img src={w.adapter.icon} alt="" width={20} height={20} />
                   {w.adapter.name}
@@ -125,7 +125,7 @@ export default function BagPage() {
             </p>
           )}
         </Card>
-        <Card fill="#c9f7df" badge={2}>
+        <Card fill="#14f195" badge={2}>
           <CardTitle>Or paste an address</CardTitle>
           <form
             className="flex gap-2"
@@ -139,13 +139,13 @@ export default function BagPage() {
               }
             }}
           >
-            <input value={manual} onChange={(e) => setManual(e.target.value)} placeholder="Solana wallet address" className="flex-1 min-w-0 rounded-xl border-2 border-black bg-white px-3 py-2 text-sm" />
-            <button className="rounded-xl border-2 border-black bg-[#9945ff] px-4 font-bold text-white shadow-[3px_3px_0_#000]">Score</button>
+            <input value={manual} onChange={(e) => setManual(e.target.value)} placeholder="Solana wallet address" className="flex-1 min-w-0 rounded-xl border border-white/10 bg-white/5 px-3 py-2 text-sm text-white" />
+            <button className="rounded-xl border border-white/10 bg-[#9945ff] px-4 font-bold text-white">Score</button>
           </form>
         </Card>
       </div>
 
-      {error && <Card fill="#ffd6e7">{error}</Card>}
+      {error && <Card fill="#ff5c8a">{error}</Card>}
 
       {owner && (
         <Card>

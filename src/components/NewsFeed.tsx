@@ -8,9 +8,9 @@ import { TokenImg } from "./ui";
 type SlimCoin = { id: string; symbol: string; image: string | null };
 
 const LEAN_STYLE = {
-  bullish: { bg: "#c9f7df", label: "Bullish" },
-  bearish: { bg: "#ffd6e7", label: "Bearish" },
-  neutral: { bg: "#e9e7f2", label: "Neutral" },
+  bullish: { bg: "#14f195", label: "Bullish" },
+  bearish: { bg: "#ff5c8a", label: "Bearish" },
+  neutral: { bg: "#8b8fa3", label: "Neutral" },
 } as const;
 
 function ago(iso: string) {
@@ -34,7 +34,7 @@ export default function NewsFeed({ news, coins }: { news: NewsSummary; coins: Sl
 
   return (
     <div>
-      <div className="flex h-3 rounded-full overflow-hidden border-2 border-black mb-1">
+      <div className="flex h-3 rounded-full overflow-hidden border border-white/10 mb-1">
         <div style={{ width: `${(news.bullish / total) * 100}%`, background: "#14f195" }} />
         <div style={{ width: `${(news.neutral / total) * 100}%`, background: "#8b8fa3" }} />
         <div style={{ width: `${(news.bearish / total) * 100}%`, background: "#ff8fab" }} />
