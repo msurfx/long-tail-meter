@@ -1,0 +1,134 @@
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { getDashboardCached } from "@/lib/cached";
+import { relatedCoins } from "@/lib/data";
+import { usd } from "@/lib/format";
+import { ChalkBar, ChalkLines, ChalkRing } from "@/components/Chalk";
+import { Attribution, Card, CardTitle, Change, NarrativeChips, PILLAR_COLORS, PILLAR_STROKES, TokenImg } from "@/components/ui";
+
+export const revalidate = 300;
+
+const WEIGHTS = { attention: 35, liquidity: 40, narrative: 25 };
+const SHELF = ["#e6dcff", "#c9f7df", "#ffd6e7", "#fff1b8", "#cfe8ff", "#ffe0c2"];
+
+export default async function CoinPage({ params }: { params: Promise<{ id: string }> }) {
+  const { id } = await params;
+  const d = await getDashboardCached();
+  const coin = d.coins.find((c) => c.id === id);
+  if (!coin) notFound();
+  const rank = d.coins.indexOf(coin) + 1;
+  const related = relatedCoins(coin, d.coins);
+  const spark = coin.sparkline;
+  const step = Math.max(1, Math.floor(spark.length / 60));
+  const priceSeries = spark.filter((_, i) => i % step === 0);
+
+  return (
+    <div className="flex flex-col gap-8 max-w-[1300px] mx-auto">
+      <Link href="/" className="text-sm opacity-70 hover:opacity-100">
+        ← Back to the board
+      </Link>
+
+      {/* Header + meter */}
+      <div className="grid gap-6 lg:grid-cols-12 pt-3">
+        <Card className="lg:col-span-4 flex flex-col items-center text-center" badge={rank}>
+          <TokenImg src={coin.image} symbol={coin.symbol} size={72} />
+          <h1 className="font-chalk text-5xl mt-2 leading-none">{coin.name}</h1>
+          <div className="opacity-70">{coin.symbol}</div>
+          <div className="my-4">
+            <ChalkRing value={coin.meter} size={150} color={PILLAR_STROKES[coin.driver]} label="Narrative meter" />
+          </div>
+          <div className="font-chalk text-2xl">Narrative Meter</div>
+          <div className="text-sm opacity-70 capitalize">Driven by {coin.driver}</div>
+          <div className="mt-3">
+            <NarrativeChips coin={coin} />
+          </div>
+        </Card>
+
+        <Card className="lg:col-span-8">
+          <div className="flex flex-wrap items-baseline gap-3">
+            <span className="text-5xl font-black tabular-nums">{usd(coin.price, 4)}</span>
+            <Change v={coin.change24h} />
+            <span className="text-sm opacity-70">1h {coin.change1h?.toFixed(1) ?? "–"}% · 7d {coin.change7d?.toFixed(1) ?? "–"}%</span>
+          </div>
+          <div className="text-sm opacity-70 mt-1">
+            Market cap {usd(coin.marketCap)} · Volume 24h {usd(coin.volume24h)}
+            {coin.onchain?.liquidityUsd != null && <> · Pool liquidity {usd(coin.onchain.liquidityUsd)}</>}
+          </div>
+          {priceSeries.length > 2 && (
+            <div className="mt-4">
+              <ChalkLines series={[{ values: priceSeries, color: (coin.change7d ?? 0) >= 0 ? "#14f195" : "#ff8fab", label: "Price" }]} height={200} labels={["7d ago", "", "", "now"]} />
+            </div>
+          )}
+          {coin.mint && (
+            <div className="text-xs opacity-60 mt-2 break-all">
+              Solana mint:{" "}
+              <a className="underline" href={`https://solscan.io/token/${coin.mint}`} target="_blank" rel="noreferrer">
+                {coin.mint}
+              </a>
+            </div>
+          )}
+        </Card>
+      </div>
+
+      {/* Why it trended */}
+      <Card fill="#fff1b8" className="p-6 md:p-8">
+        <div className="text-xs font-bold uppercase tracking-[0.3em]">Why it trended</div>
+        <p className="font-black text-2xl md:text-4xl leading-tight text-[#7a2cf0] mt-3">{coin.why}</p>
+        <p className="text-xs mt-4 opacity-70">Built only from the live numbers below. Not financial advice.</p>
+      </Card>
+
+      {/* Pillars */}
+      <div className="grid gap-6 md:grid-cols-3 pt-3">
+        {coin.pillars.map((p, i) => (
+          <Card key={p.key} fill={PILLAR_COLORS[p.key]} badge={i + 1}>
+            <div className="flex items-start justify-between">
+              <CardTitle sub={`${WEIGHTS[p.key]}% of the meter`}>{p.label}</CardTitle>
+              <span className="text-4xl font-black">{Math.round(p.score)}</span>
+            </div>
+            <ul className="flex flex-col gap-3">
+              {p.signals.map((s) => (
+                <li key={s.label} className="text-sm">
+                  <div className="flex justify-between gap-2">
+                    <span>{s.label}</span>
+                    <span className="font-bold text-right">{s.value}</span>
+                  </div>
+                  <div className="bg-black/80 rounded-md px-1 mt-1">
+                    <ChalkBar value={s.score} color={PILLAR_STROKES[p.key]} width={240} />
+                  </div>
+                </li>
+              ))}
+            </ul>
+          </Card>
+        ))}
+      </div>
+
+      {/* Related coins shelf */}
+      <Card>
+        <div className="flex items-baseline justify-between">
+          <CardTitle sub="Same narrative, trending in the same window, or a similar pillar profile. A pattern match, not advice.">Related coins</CardTitle>
+          <Link href="/#coins" className="text-sm underline">
+            Show all
+          </Link>
+        </div>
+        <div className="flex gap-4 overflow-x-auto pb-3">
+          {related.map((r, i) => (
+            <Link key={r.id} href={`/coin/${r.id}`} className="shrink-0 w-40">
+              <div className="rounded-2xl border-3 border-black aspect-square grid place-items-center shadow-[5px_5px_0_#000]" style={{ background: SHELF[i % SHELF.length] }}>
+                <TokenImg src={r.image} symbol={r.symbol} size={72} />
+              </div>
+              <div className="mt-2 font-bold">{r.symbol}</div>
+              <div className="text-xs opacity-70 flex justify-between">
+                <span>Meter {r.meter}</span>
+                <span>{r.meter < coin.meter ? "lower, may follow" : "ahead"}</span>
+              </div>
+            </Link>
+          ))}
+        </div>
+      </Card>
+
+      <div className="text-right">
+        <Attribution />
+      </div>
+    </div>
+  );
+}

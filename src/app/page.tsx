@@ -1,103 +1,291 @@
-import Image from "next/image";
+import Link from "next/link";
+import { getDashboardCached } from "@/lib/cached";
+import { pct, usd } from "@/lib/format";
+import { ChalkColumns, ChalkLines, ChalkRing } from "@/components/Chalk";
+import CoinBoard from "@/components/CoinBoard";
+import SolanaLogo from "@/components/SolanaLogo";
+import { Attribution, Card, CardTitle, Change, CoinLink, PILLAR_COLORS, PILLAR_STROKES, TokenImg } from "@/components/ui";
+import type { Alert, Coin } from "@/lib/types";
 
-export default function Home() {
+export const revalidate = 300;
+
+const ALERT_STYLE: Record<Alert["kind"], { bg: string; icon: string }> = {
+  narrative: { bg: "#e6dcff", icon: "◆" },
+  spike: { bg: "#ffd6e7", icon: "▲" },
+  trending: { bg: "#fff1b8", icon: "★" },
+  buyers: { bg: "#c9f7df", icon: "＋" },
+  turnover: { bg: "#cfe8ff", icon: "↻" },
+  thin: { bg: "#ffe0c2", icon: "!" },
+};
+
+export default async function Home() {
+  const d = await getDashboardCached();
+  const { coins, market, narratives } = d;
+
+  if (!coins.length) {
+    return (
+      <Card fill="#fff1b8" className="max-w-xl mx-auto mt-20">
+        <CardTitle>The board is empty right now</CardTitle>
+        <p>CoinGecko did not return data, most likely a rate limit. Add a free CoinGecko Demo API key (see the README) and refresh in a minute.</p>
+      </Card>
+    );
+  }
+
+  const top = coins[0];
+  const liveNarratives = narratives.filter((n) => n.coinCount > 0);
+  const hotNarrative = [...liveNarratives].filter((n) => n.change24h != null).sort((a, b) => (b.change24h ?? 0) - (a.change24h ?? 0))[0];
+  const chartNarratives = [...liveNarratives].sort((a, b) => b.coinCount - a.coinCount).slice(0, 4).filter((n) => n.index7d.length > 2);
+  const byPillar = (k: Coin["driver"]) =>
+    [...coins].sort((a, b) => (b.pillars.find((p) => p.key === k)?.score ?? 0) - (a.pillars.find((p) => p.key === k)?.score ?? 0)).slice(0, 10);
+  const voted = coins.filter((c) => c.sentimentUp != null);
+  const bullish = voted.length ? voted.reduce((a, c) => a + (c.sentimentUp ?? 0), 0) / voted.length : null;
+  const fg = market.fearGreed;
+
   return (
-    <div className="font-sans grid grid-rows-[20px_1fr_20px] items-center justify-items-center min-h-screen p-8 pb-20 gap-16 sm:p-20">
-      <main className="flex flex-col gap-[32px] row-start-2 items-center sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={180}
-          height={38}
-          priority
-        />
-        <ol className="font-mono list-inside list-decimal text-sm/6 text-center sm:text-left">
-          <li className="mb-2 tracking-[-.01em]">
-            Get started by editing{" "}
-            <code className="bg-black/[.05] dark:bg-white/[.06] font-mono font-semibold px-1 py-0.5 rounded">
-              src/app/page.tsx
-            </code>
-            .
-          </li>
-          <li className="tracking-[-.01em]">
-            Save and see your changes instantly.
-          </li>
-        </ol>
-
-        <div className="flex gap-4 items-center flex-col sm:flex-row">
-          <a
-            className="rounded-full border border-solid border-transparent transition-colors flex items-center justify-center bg-foreground text-background gap-2 hover:bg-[#383838] dark:hover:bg-[#ccc] font-medium text-sm sm:text-base h-10 sm:h-12 px-4 sm:px-5 sm:w-auto"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={20}
-              height={20}
-            />
-            Deploy now
-          </a>
-          <a
-            className="rounded-full border border-solid border-black/[.08] dark:border-white/[.145] transition-colors flex items-center justify-center hover:bg-[#f2f2f2] dark:hover:bg-[#1a1a1a] hover:border-transparent font-medium text-sm sm:text-base h-10 sm:h-12 px-4 sm:px-5 w-full sm:w-auto md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Read our docs
-          </a>
+    <div className="flex flex-col gap-8 max-w-[1500px] mx-auto">
+      {/* Header */}
+      <header className="flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <div className="flex items-center gap-3 lg:hidden mb-2">
+            <SolanaLogo size={28} />
+            <span className="font-chalk text-3xl">Narrative Meter</span>
+          </div>
+          <h1 className="font-chalk text-5xl md:text-6xl leading-none">
+            Why is that <span className="sol-text">Solana meme</span> pumping?
+          </h1>
+          <p className="opacity-75 mt-2 max-w-2xl">
+            Every coin gets a 0–100 meter from three pillars: attention, liquidity and the wider narrative, TradFi included. Pick a coin to see what is driving it and what might move next.
+          </p>
         </div>
-      </main>
-      <footer className="row-start-3 flex gap-[24px] flex-wrap items-center justify-center">
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/file.svg"
-            alt="File icon"
-            width={16}
-            height={16}
-          />
-          Learn
-        </a>
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/window.svg"
-            alt="Window icon"
-            width={16}
-            height={16}
-          />
-          Examples
-        </a>
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://nextjs.org?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/globe.svg"
-            alt="Globe icon"
-            width={16}
-            height={16}
-          />
-          Go to nextjs.org →
-        </a>
+        <div className="text-right text-xs opacity-80">
+          <div>Updated {new Date(d.updatedAt).toUTCString().slice(17, 22)} UTC · refreshes every 5 min</div>
+          <Attribution />
+        </div>
+      </header>
+
+      {/* KPI tiles */}
+      <div className="grid gap-5 grid-cols-2 md:grid-cols-3 xl:grid-cols-6 pt-3">
+        <Card fill="#fff1b8" badge={1} className="col-span-2">
+          <div className="text-xs font-bold uppercase tracking-widest">Narrative of the day</div>
+          {hotNarrative ? (
+            <>
+              <div className="font-black text-4xl md:text-5xl leading-tight text-[#7a2cf0]">{hotNarrative.label}</div>
+              <div className="mt-1 flex items-center gap-2 text-sm">
+                <Change v={hotNarrative.change24h} /> category market cap in 24h · {Math.round(hotNarrative.volumeShare * 100)}% of meme volume on the board
+              </div>
+            </>
+          ) : (
+            <div className="text-2xl font-bold">No clear leader</div>
+          )}
+        </Card>
+        <Card badge={2}>
+          <div className="text-xs opacity-70">Solana meme market cap</div>
+          <div className="text-2xl font-bold">{usd(market.memeMarketCap)}</div>
+          <Change v={market.memeMarketCapChange} className="mt-1 inline-block" />
+        </Card>
+        <Card badge={3}>
+          <div className="text-xs opacity-70">Solana meme volume 24h</div>
+          <div className="text-2xl font-bold">{usd(market.memeVolume24h)}</div>
+          <div className="text-xs opacity-70 mt-1">vol / mcap {market.memeVolume24h && market.memeMarketCap ? `${((market.memeVolume24h / market.memeMarketCap) * 100).toFixed(0)}%` : "–"}</div>
+        </Card>
+        <Card badge={4} className="flex items-center gap-3">
+          {fg ? <ChalkRing value={fg.value} size={70} color={fg.value < 40 ? "#ff8fab" : fg.value > 60 ? "#14f195" : "#ffd166"} /> : null}
+          <div>
+            <div className="text-xs opacity-70">Fear and greed</div>
+            <div className="font-bold capitalize">{fg?.label ?? "–"}</div>
+            <div className="text-xs opacity-70">Global mcap {pct(market.globalMarketCapChange)}</div>
+          </div>
+        </Card>
+        <Card badge={5} className="flex items-center gap-3">
+          <SolanaLogo size={34} />
+          <div>
+            <div className="text-xs opacity-70">SOL price</div>
+            <div className="text-2xl font-bold">{usd(market.sol?.price ?? null)}</div>
+            <Change v={market.sol?.change24h} />
+          </div>
+        </Card>
+      </div>
+
+      {/* Charts row */}
+      <div className="grid gap-6 xl:grid-cols-12">
+        <Card className="xl:col-span-5">
+          <CardTitle sub="Average 7-day price of each narrative's coins on the board, rebased to 100">Narrative trend, 7 days</CardTitle>
+          {chartNarratives.length ? (
+            <>
+              <ChalkLines
+                series={chartNarratives.map((n) => ({ values: n.index7d, color: n.color, label: n.label }))}
+                baseline={100}
+                labels={["7d ago", "", "", "now"]}
+              />
+              <div className="flex flex-wrap gap-3 mt-2 text-xs">
+                {chartNarratives.map((n) => (
+                  <span key={n.key} className="flex items-center gap-1">
+                    <span className="inline-block w-3 h-3 rounded-full border border-black" style={{ background: n.color }} />
+                    {n.label} {pct(n.index7d[n.index7d.length - 1] - 100)}
+                  </span>
+                ))}
+              </div>
+            </>
+          ) : (
+            <p className="opacity-70">Not enough price history yet.</p>
+          )}
+        </Card>
+        <Card className="xl:col-span-4">
+          <CardTitle sub="Top 10 coins by meter score, coloured by the pillar driving them">Meter leaders</CardTitle>
+          <ChalkColumns items={coins.slice(0, 10).map((c) => ({ label: c.symbol, value: c.meter, color: PILLAR_COLORS[c.driver], image: c.image }))} />
+          <div className="flex gap-3 text-xs mt-1">
+            {(["attention", "liquidity", "narrative"] as const).map((k) => (
+              <span key={k} className="flex items-center gap-1 capitalize">
+                <span className="inline-block w-3 h-3 rounded-sm border border-black" style={{ background: PILLAR_COLORS[k] }} />
+                {k}-led
+              </span>
+            ))}
+          </div>
+        </Card>
+        <Card className="xl:col-span-3">
+          <CardTitle sub="Each narrative's share of 24h volume across the board">Share of volume</CardTitle>
+          <div className="flex flex-col gap-2">
+            {[...liveNarratives].sort((a, b) => b.volumeShare - a.volumeShare).map((n) => (
+              <div key={n.key} className="text-sm">
+                <div className="flex justify-between">
+                  <span>{n.label}</span>
+                  <span className="font-bold">{(n.volumeShare * 100).toFixed(1)}%</span>
+                </div>
+                <div className="h-2.5 rounded-full bg-white/10 border border-black overflow-hidden">
+                  <div className="h-full" style={{ width: `${Math.max(2, n.volumeShare * 100)}%`, background: n.color }} />
+                </div>
+              </div>
+            ))}
+          </div>
+          <div className="mt-5">
+            <div className="font-chalk text-2xl leading-none mb-1">Community mood</div>
+            {bullish != null ? (
+              <>
+                <div className="flex h-4 rounded-full overflow-hidden border-2 border-black">
+                  <div style={{ width: `${bullish}%`, background: "#14f195" }} />
+                  <div style={{ width: `${100 - bullish}%`, background: "#ff8fab" }} />
+                </div>
+                <div className="flex justify-between text-xs mt-1">
+                  <span>Bullish {bullish.toFixed(0)}%</span>
+                  <span>Bearish {(100 - bullish).toFixed(0)}%</span>
+                </div>
+                <p className="text-[11px] opacity-60 mt-1">Average CoinGecko sentiment votes across {voted.length} coins</p>
+              </>
+            ) : (
+              <p className="text-xs opacity-60">No sentiment votes yet.</p>
+            )}
+          </div>
+        </Card>
+      </div>
+
+      {/* Leaderboards per pillar */}
+      <div id="leaderboards" className="grid gap-6 lg:grid-cols-3 pt-3">
+        {(
+          [
+            ["attention", "Top attention", "Trending searches, sentiment votes, watchlists"],
+            ["liquidity", "Top liquidity", d.hasKey ? "Pool liquidity, DEX volume, turnover, buys vs sells" : "Volume and turnover"],
+            ["narrative", "Top narrative", "Category momentum, market mood, xStocks"],
+          ] as const
+        ).map(([k, title, sub], idx) => (
+          <Card key={k} badge={idx + 1} fill={PILLAR_COLORS[k]}>
+            <CardTitle sub={sub}>{title}</CardTitle>
+            <ol className="flex flex-col gap-1.5">
+              {byPillar(k).map((c, i) => {
+                const s = Math.round(c.pillars.find((p) => p.key === k)?.score ?? 0);
+                return (
+                  <li key={c.id} className="flex items-center gap-2 text-sm">
+                    <span className="w-5 text-right font-bold opacity-60">{i + 1}</span>
+                    <div className="flex-1 min-w-0">
+                      <CoinLink coin={c} size={22} showName />
+                    </div>
+                    <div className="w-20 h-2.5 rounded-full bg-black/10 border border-black overflow-hidden hidden sm:block">
+                      <div className="h-full" style={{ width: `${s}%`, background: PILLAR_STROKES[k] }} />
+                    </div>
+                    <span className="w-8 text-right font-black">{s}</span>
+                  </li>
+                );
+              })}
+            </ol>
+          </Card>
+        ))}
+      </div>
+
+      {/* Coins + alerts */}
+      <div className="grid gap-6 xl:grid-cols-12">
+        <Card id="coins" className="xl:col-span-9">
+          <CardTitle sub="Filter by narrative, by what is driving the move, or by a TradFi link. Click a coin to see why it trended.">Solana meme board</CardTitle>
+          <CoinBoard coins={coins} />
+        </Card>
+        <div className="xl:col-span-3 flex flex-col gap-6">
+          <Card id="alerts">
+            <CardTitle sub="Signals firing on the latest refresh">Live alerts</CardTitle>
+            <div className="flex flex-col gap-3">
+              {d.alerts.length === 0 && <p className="text-sm opacity-70">Quiet board. Nothing is firing right now.</p>}
+              {d.alerts.map((a, i) => {
+                const st = ALERT_STYLE[a.kind];
+                const coin = a.coinId ? coins.find((c) => c.id === a.coinId) : undefined;
+                const inner = (
+                  <div className="rounded-xl border-2 border-black p-3 text-black shadow-[4px_4px_0_0_#000]" style={{ background: st.bg }}>
+                    <div className="flex items-center gap-2 font-bold text-sm">
+                      {coin ? <TokenImg src={coin.image} symbol={coin.symbol} size={20} /> : <span>{st.icon}</span>}
+                      {a.title}
+                    </div>
+                    <div className="text-xs mt-0.5">{a.body}</div>
+                  </div>
+                );
+                return a.coinId ? (
+                  <Link key={i} href={`/coin/${a.coinId}`}>
+                    {inner}
+                  </Link>
+                ) : (
+                  <div key={i}>{inner}</div>
+                );
+              })}
+            </div>
+          </Card>
+          <Card fill="#cfe8ff">
+            <CardTitle sub="Tokenized stocks on Solana, the TradFi signal in the Narrative pillar">Stonks check</CardTitle>
+            {market.tradfi.leaders.length ? (
+              <ul className="flex flex-col gap-2 text-sm">
+                {market.tradfi.leaders.map((s) => (
+                  <li key={s.symbol} className="flex items-center gap-2">
+                    <TokenImg src={s.image} symbol={s.symbol} size={22} />
+                    <span className="font-bold">{s.symbol}</span>
+                    <span className="truncate opacity-70 flex-1">{s.name}</span>
+                    <Change v={s.change} />
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <p className="text-sm">xStocks data is not available on this refresh.</p>
+            )}
+            <div className="text-xs mt-3">Basket 24h: {pct(market.tradfi.basketChange)}</div>
+          </Card>
+          <Card fill="#e6dcff">
+            <div className="text-xs font-bold uppercase tracking-widest">Top of the board</div>
+            <div className="flex items-center gap-3 mt-2">
+              <TokenImg src={top.image} symbol={top.symbol} size={44} />
+              <div>
+                <div className="font-black text-2xl">{top.symbol}</div>
+                <div className="text-sm">Meter {top.meter}</div>
+              </div>
+            </div>
+            <p className="text-sm mt-2">{top.why}</p>
+            <Link href={`/coin/${top.id}`} className="inline-block mt-3 pill bg-[#9945ff]! text-white! shadow-[3px_3px_0_#000]">
+              Open {top.symbol} →
+            </Link>
+          </Card>
+        </div>
+      </div>
+
+      <footer className="card flex flex-wrap items-center justify-between gap-3 px-5 py-3 text-sm">
+        <span className="flex items-center gap-2">
+          <SolanaLogo size={20} /> Built on Solana · Solana onchain data via CoinGecko
+        </span>
+        <span className="opacity-70">{d.hasKey ? "Onchain pools on" : "Onchain pools off: add a CoinGecko Demo key"} · {coins.length} coins scored</span>
+        <Attribution />
       </footer>
     </div>
   );
 }
+

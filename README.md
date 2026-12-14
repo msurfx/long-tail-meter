@@ -1,36 +1,87 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Narrative Meter
 
-## Getting Started
+**Why is that Solana meme coin pumping?** Narrative Meter scores every Solana meme coin from 0 to 100 on three pillars, explains in one sentence why it is moving, and suggests related coins riding the same narrative.
 
-First, run the development server:
+Built for the Solana Long Tail hackathon, track: Analytics, Data & Media with CoinGecko data. All of the app was built from 14 December 2026.
+
+![Dashboard](docs/dashboard.png)
+
+## Who it is for
+
+A meme coin trader who sees a coin pumping and wants to know, before buying, whether the move has real fuel behind it: is it hype, real money, or a whole narrative moving?
+
+## What it does
+
+- **Narrative Meter (0–100)** for the top Solana meme coins by volume:
+  `Meter = 35% Attention + 40% Liquidity + 25% Narrative`. Each signal is ranked as a percentile against the other coins on the board.
+  - **Attention:** CoinGecko trending searches, Solana trending pools, community sentiment votes, watchlist counts.
+  - **Liquidity:** pool liquidity, DEX volume, turnover (volume ÷ liquidity), buys vs sells in 24h.
+  - **Narrative:** the coin's narrative category momentum (AI memes, dogs, cats, political...), the global market, the fear and greed index, and TradFi through tokenized stocks on Solana (xStocks: NVDAx for AI coins, SPYx for political coins).
+- **"Why it trended" card:** one plain sentence built only from live numbers.
+- **Niche filters:** by narrative, by what drives the move (attention-led, money-led, narrative-led), TradFi-linked, and fresh pools.
+- **Leaderboards:** top 10 coins for each pillar.
+- **Live alerts:** price spikes, new trending entries, buy pressure, heavy turnover, thin liquidity, the leading narrative.
+- **Related coins:** same narrative, trending in the same window, or a similar pillar profile with a lower meter.
+- **Score my bag:** connect a Solana wallet (or paste an address) and every meme coin it holds is scored.
+
+## How CoinGecko API is used
+
+CoinGecko is the only market data source. Every number on screen comes from it.
+
+| Endpoint | Used for |
+| --- | --- |
+| `/coins/markets?category=solana-meme-coins` | The coin universe: price, market cap, volume, 1h/24h/7d change, 7-day sparkline, logos |
+| `/coins/markets?category=<narrative>` | Narrative membership for the filters (AI memes, dogs, cats, frogs, political, celebrity, pump.fun) |
+| `/coins/{id}` | Solana mint address, sentiment votes, watchlist count |
+| `/search/trending` | Attention: trending search rank |
+| `/coins/categories` | Narrative momentum: category market cap change, Solana meme market cap and volume |
+| `/global` | Global market cap change and the fear and greed index |
+| `/simple/price` | SOL price |
+| `/coins/markets?category=xstocks-ecosystem` | TradFi signal: tokenized stocks on Solana |
+| `/onchain/networks/solana/tokens/multi/{mints}?include=top_pools` | Liquidity pillar: pool liquidity, DEX volume, buys and sells (needs a key) |
+| `/onchain/networks/solana/trending_pools` | Attention: coins whose pools are trending on Solana (needs a key) |
+
+Calls run on the server only (the key never reaches the browser) and are cached by Next.js for 5 minutes to 6 hours, so a page view costs no API calls once warm. "Data by CoinGecko" attribution appears on every page.
+
+## How Solana is used
+
+1. **Solana onchain data:** liquidity, DEX volume, buy/sell counts and trending pools come from CoinGecko's onchain API on the `solana` network, keyed by each token's mint address.
+2. **Wallet connection:** the "Score my bag" page connects Phantom, Solflare or any Wallet Standard wallet with the Solana wallet adapter, reads the wallet's SPL and Token-2022 balances from a Solana RPC, and scores each meme coin held. It is read-only and signs nothing.
+3. **TradFi on Solana:** the TradFi signal uses xStocks, tokenized stocks issued on Solana.
+
+## Run it locally
+
+Requires Node.js 20 or newer.
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+git clone <this repo>
+cd long-tail-meter
+cp .env.example .env.local   # add your free CoinGecko Demo key
+npm install
+npm run dev                  # http://localhost:3000
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Get a free Demo key at <https://www.coingecko.com/en/api/pricing> (Demo plan, no card needed). Without a key the app still runs on the keyless API, but onchain pool data is switched off and rate limits are tighter.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Deploy to Vercel
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+1. Import the GitHub repo in Vercel (framework: Next.js, no settings to change).
+2. Add the environment variable `COINGECKO_DEMO_API_KEY` with your Demo key. Optionally add `NEXT_PUBLIC_SOLANA_RPC_URL`.
+3. Deploy.
 
-## Learn More
+## Screenshots
 
-To learn more about Next.js, take a look at the following resources:
+| | |
+| --- | --- |
+| ![Dashboard](docs/dashboard.png) | ![Coin page](docs/coin.png) |
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Stack
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+Next.js 15 (App Router, TypeScript), Tailwind CSS 4, rough.js for the chalk-drawn charts, Solana wallet adapter and `@solana/web3.js`.
 
-## Deploy on Vercel
+## Notes and limits
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+- X (Twitter) data is not used: the X API is paid. Attention comes from free CoinGecko signals instead.
+- Scores rank coins against each other on the current board. They are a pattern read, not financial advice.
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Data by [CoinGecko](https://www.coingecko.com/en/api).
