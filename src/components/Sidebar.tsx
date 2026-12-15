@@ -1,5 +1,4 @@
 import Link from "next/link";
-import SolanaLogo from "./SolanaLogo";
 import ThemeToggle from "./ThemeToggle";
 import { Bot, BellRing, Gauge, LayoutDashboard, Newspaper, Table2, Target, Trophy, Wallet } from "lucide-react";
 
@@ -18,7 +17,8 @@ export default function Sidebar() {
   return (
     <aside className="hidden lg:flex w-60 shrink-0 flex-col gap-6 border-r border-white/10 bg-[#14163a]/60 backdrop-blur px-4 py-6 sticky top-0 h-screen">
       <Link href="/" className="flex items-center gap-3">
-        <SolanaLogo size={34} />
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src="/logo.svg" alt="MemeWire Daily" width={36} height={36} className="rounded-[9px]" />
         <div>
           <div className="font-chalk text-xl leading-none">MemeWire</div>
           <div className="font-chalk text-xl leading-none sol-text">Daily</div>

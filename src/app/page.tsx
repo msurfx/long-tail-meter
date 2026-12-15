@@ -103,7 +103,8 @@ export default async function Home() {
       <header className="flex flex-wrap items-end justify-between gap-4 border-b border-white/10 pb-4">
         <div>
           <div className="flex items-center gap-3 lg:hidden mb-2">
-            <SolanaLogo size={28} />
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/logo.svg" alt="" width={30} height={30} className="rounded-lg" />
             <span className="font-chalk text-xl">MemeWire Daily</span>
           </div>
           <div className="eyebrow mb-2 flex flex-wrap items-center gap-2">
