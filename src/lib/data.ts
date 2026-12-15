@@ -331,12 +331,34 @@ export function relatedCoins(coin: Coin, all: Coin[], limit = 6): Coin[] {
 
 // ---------- thesis ----------
 /** The "so what": a short market read built from the board, the news lean and TradFi. */
+/**
+ * Narrative of the day: ranks live narratives on 40% 24h price move, 40% share of volume and 20% news flow.
+ * Narratives with fewer than 3 coins sit out. The dashboard panel and the market thesis both use this, so they always agree.
+ */
+export function rankNarratives(narratives: NarrativeStat[], news: NewsSummary): NarrativeStat[] {
+  const live = narratives.filter((n) => n.coinCount > 0);
+  const byMove = [...live].filter((n) => n.change24h != null).sort((a, b) => (b.change24h ?? 0) - (a.change24h ?? 0));
+  const byVol = [...live].sort((a, b) => b.volumeShare - a.volumeShare);
+  const newsCount = (k: string) => news.byNarrative.find((x) => x.key === k)?.count ?? 0;
+  const byNews = [...live].sort((a, b) => newsCount(b.key) - newsCount(a.key));
+  const rank = (list: NarrativeStat[], k: string) => {
+    const i = list.findIndex((x) => x.key === k);
+    return i < 0 ? 0 : 1 - i / Math.max(1, list.length - 1);
+  };
+  const pool = live.filter((n) => n.coinCount >= 3);
+  return (pool.length ? pool : live)
+    .map((n) => ({ n, score: 0.4 * rank(byMove, n.key) + 0.4 * rank(byVol, n.key) + 0.2 * rank(byNews, n.key) }))
+    .sort((a, b) => b.score - a.score)
+    .map((x) => x.n);
+}
+
 function buildThesis(coins: Coin[], narratives: NarrativeStat[], market: Market, news: NewsSummary): Thesis {
   const score = (c: Coin, k: Coin["driver"]) => c.pillars.find((p) => p.key === k)?.score ?? 0;
   const live = narratives.filter((n) => n.coinCount > 0);
   const byMove = [...live].filter((n) => n.change24h != null).sort((a, b) => (b.change24h ?? 0) - (a.change24h ?? 0));
   const byVolume = [...live].sort((a, b) => b.volumeShare - a.volumeShare);
-  const leader = byMove[0];
+  const leader = rankNarratives(narratives, news)[0];
+  const bestMove = byMove[0];
   const laggard = byMove[byMove.length - 1];
   const moneyLed = coins.filter((c) => c.driver === "liquidity").length;
   const hypeLed = coins.filter((c) => c.driver === "attention").length;
@@ -347,7 +369,7 @@ function buildThesis(coins: Coin[], narratives: NarrativeStat[], market: Market,
   const headline = riskOff
     ? leader && (leader.change24h ?? 0) > 0
       ? `Risk-off market, but the ${leader.label} narrative is bucking it`
-      : "Risk-off market: memes are trading on rotation, not new money"
+      : `Risk-off market: memes are rotating, and ${leader?.label ?? "no narrative"} leads the rotation`
     : riskOn
       ? `Risk-on: the ${leader?.label ?? "meme"} narrative leads the rotation`
       : `Choppy market: the ${leader?.label ?? "meme"} narrative holds the bid`;
@@ -358,7 +380,7 @@ function buildThesis(coins: Coin[], narratives: NarrativeStat[], market: Market,
   );
   if (leader)
     points.push(
-      `Narrative: ${leader.label} leads at ${pct(leader.change24h)}${laggard && laggard.key !== leader.key ? ` while ${laggard.label} lags at ${pct(laggard.change24h)}` : ""}. ${byVolume[0] ? `${byVolume[0].label} takes the biggest share of meme volume on the board (${Math.round(byVolume[0].volumeShare * 100)}%).` : ""}`,
+      `Narrative: ${leader.label} is the narrative of the day (${pct(leader.change24h)} in 24h, ${Math.round(leader.volumeShare * 100)}% of meme volume).${bestMove && bestMove.key !== leader.key ? ` ${bestMove.label} has the best price move at ${pct(bestMove.change24h)}${bestMove.volumeShare < leader.volumeShare ? " but less volume behind it" : ""}.` : ""}${laggard && laggard.key !== leader.key ? ` ${laggard.label} lags at ${pct(laggard.change24h)}.` : ""}${byVolume[0] && byVolume[0].key !== leader.key ? ` ${byVolume[0].label} takes the biggest share of volume (${Math.round(byVolume[0].volumeShare * 100)}%).` : ""}`,
     );
   points.push(
     `Flow: ${moneyLed} of ${coins.length} coins are money-led and ${hypeLed} are attention-led. ${moneyLed > hypeLed ? "Real volume is doing more work than hype." : "Hype is running ahead of money, so moves are fragile."}`,

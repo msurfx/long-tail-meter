@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { getDashboardCached } from "@/lib/cached";
+import { rankNarratives } from "@/lib/data";
 import { pct, usd } from "@/lib/format";
 import { ChalkColumns, ChalkLines, ChalkRing } from "@/components/Chalk";
 import CoinBoard from "@/components/CoinBoard";
@@ -54,21 +55,13 @@ export default async function Home() {
   const bullish = voted.length ? voted.reduce((a, c) => a + (c.sentimentUp ?? 0), 0) / voted.length : null;
   const fg = market.fearGreed;
 
-  // Narrative of the day: the biggest 24h category move, with the numbers and stories that back it.
+  // Narrative of the day: the 40/40/20 blend from rankNarratives (the thesis uses the same pick), with the numbers and stories behind it.
   const nod = hotNarrative
     ? (() => {
         const byMove = [...liveNarratives].filter((x) => x.change24h != null).sort((x, y) => (y.change24h ?? 0) - (x.change24h ?? 0));
         const byVol = [...liveNarratives].sort((x, y) => y.volumeShare - x.volumeShare);
-        const newsCount = (k: string) => d.news.byNarrative.find((x) => x.key === k)?.count ?? 0;
-        const byNews = [...liveNarratives].sort((x, y) => newsCount(y.key) - newsCount(x.key));
-        // Blend: 40% price move, 40% share of volume, 20% news flow, each as a rank. Narratives with fewer than 3 coins sit out.
-        const pool = liveNarratives.filter((x) => x.coinCount >= 3);
-        const rankScore = (list: typeof liveNarratives, k: string) => 1 - list.findIndex((x) => x.key === k) / Math.max(1, list.length - 1);
-        const scored = (pool.length ? pool : liveNarratives)
-          .map((x) => ({ x, score: 0.4 * rankScore(byMove, x.key) + 0.4 * rankScore(byVol, x.key) + 0.2 * rankScore(byNews, x.key) }))
-          .sort((a, b) => b.score - a.score);
-        const n = scored[0].x;
-        const ranked = scored.map((r) => r.x);
+        const ranked = rankNarratives(narratives, d.news);
+        const n = ranked[0];
         const runnerUp = ranked[1] ?? null;
         const moveRank = byMove.findIndex((x) => x.key === n.key) + 1;
         const volRank = byVol.findIndex((x) => x.key === n.key) + 1;
