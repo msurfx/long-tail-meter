@@ -104,7 +104,7 @@ export default async function Home() {
         <div>
           <div className="flex items-center gap-3 lg:hidden mb-2">
             <SolanaLogo size={28} />
-            <span className="font-chalk text-xl">MemeDesk</span>
+            <span className="font-chalk text-xl">MemeWire Daily</span>
           </div>
           <div className="eyebrow mb-2 flex flex-wrap items-center gap-2">
             <span className="live-dot" />
@@ -437,9 +437,9 @@ export default async function Home() {
 
       {/* Why traders use it */}
       <Card fill="#9945ff">
-        <div className="eyebrow flex items-center gap-1.5"><Target className="w-3.5 h-3.5" /> Why MemeDesk</div>
+        <div className="eyebrow flex items-center gap-1.5"><Target className="w-3.5 h-3.5" /> Why MemeWire Daily</div>
         <p className="opacity-75 mt-2 max-w-2xl">
-            Meme coins move on narratives, and by the time a pump reaches your timeline you are often the exit liquidity. MemeDesk puts attention, real money flow and the wider story on one screen, so you can tell hype from real flow in seconds.
+            Meme coins move on narratives, and by the time a pump reaches your timeline you are often the exit liquidity. MemeWire Daily puts attention, real money flow and the wider story on one screen, so you can tell hype from real flow in seconds.
           </p>
           <div className="mt-4 grid sm:grid-cols-3 gap-3 max-w-3xl text-xs">
             {[

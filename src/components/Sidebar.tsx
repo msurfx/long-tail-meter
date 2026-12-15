@@ -20,8 +20,8 @@ export default function Sidebar() {
       <Link href="/" className="flex items-center gap-3">
         <SolanaLogo size={34} />
         <div>
-          <div className="font-chalk text-xl leading-none">Meme</div>
-          <div className="font-chalk text-xl leading-none sol-text">Desk</div>
+          <div className="font-chalk text-xl leading-none">MemeWire</div>
+          <div className="font-chalk text-xl leading-none sol-text">Daily</div>
         </div>
       </Link>
       <nav className="flex flex-col gap-2">

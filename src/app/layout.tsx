@@ -10,7 +10,7 @@ const mono = JetBrains_Mono({ variable: "--font-mono-jb", subsets: ["latin"], we
 const grotesk = Space_Grotesk({ variable: "--font-grotesk", subsets: ["latin"], weight: ["400", "500", "700"] });
 
 export const metadata: Metadata = {
-  title: "MemeDesk · the Solana meme newsroom",
+  title: "MemeWire Daily · the Solana meme newsroom",
   description: "Scores Solana meme coins on attention, liquidity and narrative, and explains why they trend. Data by CoinGecko.",
 };
 

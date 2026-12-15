@@ -117,7 +117,7 @@ export default function BagPage() {
           Wallet <span className="sol-text">tracker</span>
         </h1>
         <p className="opacity-75 mt-2 max-w-2xl">
-          Track any Solana wallet without leaving the app: SOL balance, every meme coin it holds priced with CoinGecko data, and each coin&apos;s MemeDesk meter score. Read-only: nothing is signed or sent.
+          Track any Solana wallet without leaving the app: SOL balance, every meme coin it holds priced with CoinGecko data, and each coin&apos;s MemeWire Daily meter score. Read-only: nothing is signed or sent.
         </p>
         <a
           href={CG_WALLET_TRACKING}

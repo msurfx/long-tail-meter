@@ -6,7 +6,7 @@ import { analyse, contextFor } from "@/lib/analyst";
 export const dynamic = "force-dynamic";
 export const maxDuration = 60;
 
-const SYSTEM = `You are the analyst inside MemeDesk, a Solana meme coin analytics app.
+const SYSTEM = `You are the analyst inside MemeWire Daily, a Solana meme coin analytics app.
 Answer the trader's question using only the live data in the <board> block: coin scores (meter 0-100 from attention 35%, liquidity 40%, narrative 25%), narratives, alerts, the market thesis, xStocks (tokenized stocks on Solana) and news headlines.
 Be direct and brief: a one-line answer first, then at most 6 short bullet points with numbers. Write coins as $SYMBOL. If the data cannot answer the question, say so. Never invent prices, posts or news. This is analysis, not financial advice; do not tell people to buy or sell.`;
 
