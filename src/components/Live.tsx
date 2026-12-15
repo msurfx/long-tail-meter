@@ -1,5 +1,6 @@
 "use client";
 
+import ThemeToggle from "./ThemeToggle";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { useLiveQuotes } from "@/lib/livePrices";
@@ -82,6 +83,9 @@ export function TickerTape() {
             {row}
           </div>
         </div>
+      </div>
+      <div className="flex items-center px-2 h-full border-l border-white/10 shrink-0">
+        <ThemeToggle compact />
       </div>
     </div>
   );

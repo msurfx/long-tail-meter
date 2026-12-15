@@ -11,7 +11,7 @@ const NAV = [
   { href: "/#leaderboards", label: "Top per pillar", icon: Trophy },
   { href: "/#coins", label: "Coins and filters", icon: Table2 },
   { href: "/#alerts", label: "Live alerts", icon: BellRing },
-  { href: "/bag", label: "Score my bag", icon: Wallet },
+  { href: "/bag", label: "Wallet tracker", icon: Wallet },
 ];
 
 export default function Sidebar() {

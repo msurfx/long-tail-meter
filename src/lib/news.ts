@@ -2,7 +2,7 @@
 // Each headline is tagged with the board's coins and narratives it mentions and given a
 // bullish / bearish lean from a simple keyword lexicon. No paid APIs, no scraping.
 
-import type { Coin, NewsItem, NewsSummary } from "./types";
+import type { NewsPost, Coin, NewsItem, NewsSummary } from "./types";
 import { NARRATIVES } from "./narratives";
 
 const FEEDS = [
@@ -134,5 +134,43 @@ export async function getNews(coins: Coin[]): Promise<NewsSummary> {
     bearish,
     neutral: items.length - bullish - bearish,
     byNarrative,
+    posts: await getNewsPosts(items),
   };
+}
+
+/**
+ * X posts that news articles embed. We read the public article pages (already linked from the feed)
+ * and pick up the post links in them: real posts, chosen by journalists, no scraping of X itself.
+ */
+export async function getNewsPosts(items: NewsItem[]): Promise<NewsPost[]> {
+  const picked = [...items].sort((a, b) => b.relevance - a.relevance || Date.parse(b.publishedAt) - Date.parse(a.publishedAt)).slice(0, 14);
+  const found = await Promise.all(
+    picked.map(async (it) => {
+      try {
+        const res = await fetch(it.url, { headers: { "user-agent": "Mozilla/5.0 (NarrativeMeter reader)" }, next: { revalidate: 900 } });
+        if (!res.ok) return [];
+        const html = await res.text();
+        const seen = new Set<string>();
+        const posts: NewsPost[] = [];
+        for (const m of html.matchAll(/(?:twitter|x)\.com\/([A-Za-z0-9_]{1,15})\/status(?:es)?\/(\d{8,20})/g)) {
+          const [, handle, id] = m;
+          if (seen.has(id) || ["i", "intent", "share", "home"].includes(handle.toLowerCase())) continue;
+          seen.add(id);
+          posts.push({ id, handle, url: `https://x.com/${handle}/status/${id}`, articleTitle: it.title, articleUrl: it.url, source: it.source, lean: it.lean });
+          if (posts.length >= 2) break; // the first embeds are the ones the story is about
+        }
+        return posts;
+      } catch {
+        return [];
+      }
+    }),
+  );
+  const out: NewsPost[] = [];
+  const ids = new Set<string>();
+  for (const p of found.flat()) {
+    if (ids.has(p.id)) continue;
+    ids.add(p.id);
+    out.push(p);
+  }
+  return out.slice(0, 8);
 }

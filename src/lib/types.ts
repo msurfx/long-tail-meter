@@ -81,7 +81,10 @@ export type NewsSummary = {
   bearish: number;
   neutral: number;
   byNarrative: { key: string; label: string; color: string; count: number; lean: number }[];
+  posts: NewsPost[]; // X posts embedded in the articles, found by reading the article pages
 };
+
+export type NewsPost = { id: string; handle: string; url: string; articleTitle: string; articleUrl: string; source: string; lean: NewsItem["lean"] };
 
 export type Thesis = {
   headline: string;

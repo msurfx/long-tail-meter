@@ -522,8 +522,8 @@ export default async function Home() {
             </div>
           </Card>
           <Card>
-            <CardTitle icon={Activity} sub="Latest posts from accounts that move meme narratives, straight from X">Voices on X</CardTitle>
-            <XVoices />
+            <CardTitle icon={Activity} sub="Real X posts that today's crypto stories are built on, shown without an X login">Voices on X</CardTitle>
+            <XVoices posts={d.news.posts} />
           </Card>
           <Card fill="#4cc9f0">
             <CardTitle icon={Landmark} sub="Tokenized stocks on Solana, the TradFi signal in the Narrative pillar">Stonks check</CardTitle>
