@@ -37,9 +37,9 @@ export default async function CoinPage({ params }: { params: Promise<{ id: strin
           <h1 className="font-chalk text-3xl mt-2 leading-tight">{coin.name}</h1>
           <div className="opacity-70">{coin.symbol}</div>
           <div className="my-4">
-            <ChalkRing value={coin.meter} size={150} color={PILLAR_STROKES[coin.driver]} label="Narrative meter" />
+            <ChalkRing value={coin.meter} size={150} color={PILLAR_STROKES[coin.driver]} label="Meter score" />
           </div>
-          <div className="font-chalk text-lg">Narrative Meter</div>
+          <div className="font-chalk text-lg">Meter score</div>
           <div className="text-sm opacity-70 capitalize">Driven by {coin.driver}</div>
           <div className="mt-3">
             <NarrativeChips coin={coin} />

@@ -1,6 +1,6 @@
-# Narrative Meter
+# MemeDesk
 
-**Why is that Solana meme coin pumping?** Narrative Meter scores every Solana meme coin from 0 to 100 on three pillars, explains in one sentence why it is moving, and suggests related coins riding the same narrative.
+**Why is that Solana meme coin pumping?** MemeDesk scores every Solana meme coin from 0 to 100 on three pillars, explains in one sentence why it is moving, and suggests related coins riding the same narrative.
 
 Built for the Solana Long Tail hackathon, track: Analytics, Data & Media with CoinGecko data. All of the app was built from 14 December 2026.
 
@@ -12,7 +12,7 @@ A meme coin trader who sees a coin pumping and wants to know, before buying, whe
 
 ## What it does
 
-- **Narrative Meter (0–100)** for the top Solana meme coins by volume:
+- **The Meter (0–100)** for the top Solana meme coins by volume:
   `Meter = 35% Attention + 40% Liquidity + 25% Narrative`. Each signal is ranked as a percentile against the other coins on the board.
   - **Attention:** CoinGecko trending searches, Solana trending pools, community sentiment votes, watchlist counts.
   - **Liquidity:** pool liquidity, DEX volume, turnover (volume ÷ liquidity), buys vs sells in 24h.
