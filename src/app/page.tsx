@@ -118,8 +118,7 @@ export default async function Home() {
             </span>
           </div>
           <h1 className="font-chalk text-3xl md:text-4xl leading-tight">
-            <span className="glitch" data-text="Why is that">Why is that</span> <span className="sol-text">Solana meme</span>{" "}
-            <span className="glitch" data-text="pumping?">pumping?</span>
+            <span className="glitch" data-text="Live,">Live,</span> deeper intel on <span className="sol-text">Solana memes</span>
           </h1>
         </div>
         <div className="text-right text-xs opacity-80 flex flex-col items-end gap-1.5">

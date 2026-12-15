@@ -2,7 +2,7 @@
 
 **Live app:** https://memewiredaily.vercel.app/
 
-**Why is that Solana meme coin pumping?** MemeWire Daily scores every Solana meme coin from 0 to 100 on three pillars, explains in one sentence why it is moving, and suggests related coins riding the same narrative.
+**Live, deeper intel on Solana memes.** MemeWire Daily scores every Solana meme coin from 0 to 100 on three pillars, explains in one sentence why it is moving, and suggests related coins riding the same narrative.
 
 Built for the Solana Long Tail hackathon, track: Analytics, Data & Media with CoinGecko data. All of the app was built from 14 December 2026.
 
