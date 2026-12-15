@@ -321,3 +321,9 @@ html.light [class*="hover:text-[#14f195]"]:hover { color: #0a9a5f; }
 html.light .pill { font-weight: 700; }
 html.light .live-dot { background: #0a9a5f; }
 html.light :is([class^="text-[#ff5c8a]"], [class*=" text-[#ff5c8a]"]) { color: #e0245e; }
+
+/* Mobile: grid and flex children may shrink below their content width, so wide tables scroll inside their card
+   instead of stretching the page. Anything still too wide is clipped rather than widening the viewport. */
+.grid > *,
+main > * { min-width: 0; }
+html, body { overflow-x: clip; max-width: 100%; }

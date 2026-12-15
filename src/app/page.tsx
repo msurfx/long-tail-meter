@@ -129,11 +129,11 @@ export default async function Home() {
       </header>
 
       {/* Narrative of the day + market tiles */}
-      <div className="grid gap-5 xl:grid-cols-12">
+      <div className="grid grid-cols-1 gap-5 xl:grid-cols-12">
         <Card fill="#ffd166" badge={1} className="xl:col-span-8">
           <div className="eyebrow flex items-center gap-1.5"><Trophy className="w-3.5 h-3.5" /> Narrative of the day</div>
           {nod ? (
-            <div className="grid gap-5 lg:grid-cols-5 mt-1">
+            <div className="grid grid-cols-1 gap-5 lg:grid-cols-5 mt-1">
               <div className="lg:col-span-3 flex flex-col gap-3">
                 <div className="flex flex-wrap items-end gap-3">
                   <div className="font-chalk text-4xl md:text-5xl leading-none sol-text">{nod.n.label}</div>
@@ -322,7 +322,7 @@ export default async function Home() {
         </Card>
 
       {/* Thesis + AI */}
-      <div className="grid gap-6 xl:grid-cols-12">
+      <div className="grid grid-cols-1 gap-6 xl:grid-cols-12">
         <Card className="xl:col-span-12" fill="#b388ff" id="thesis">
           <div className="eyebrow flex items-center gap-1.5"><Activity className="w-3.5 h-3.5" /> Market thesis right now</div>
           <h2 className="font-chalk text-2xl md:text-3xl leading-tight mt-2">{d.thesis.headline}</h2>
@@ -364,7 +364,7 @@ export default async function Home() {
       </div>
 
       {/* Charts */}
-      <div className="grid gap-6 xl:grid-cols-12">
+      <div className="grid grid-cols-1 gap-6 xl:grid-cols-12">
         <Card className="xl:col-span-5">
           <CardTitle icon={LineChart} sub="Average 7-day price of each narrative's coins on the board, rebased to 100">Narrative trend, 7 days</CardTitle>
           {chartNarratives.length ? (
@@ -456,7 +456,7 @@ export default async function Home() {
       </Card>
 
       {/* Leaderboards per pillar */}
-      <div id="leaderboards" className="grid gap-6 lg:grid-cols-3 pt-3">
+      <div id="leaderboards" className="grid grid-cols-1 gap-6 lg:grid-cols-3 pt-3">
         {(
           [
             ["attention", "Top attention", "Trending searches, sentiment votes, watchlists"],
@@ -488,7 +488,7 @@ export default async function Home() {
       </div>
 
       {/* Coins + alerts */}
-      <div className="grid gap-6 xl:grid-cols-12">
+      <div className="grid grid-cols-1 gap-6 xl:grid-cols-12">
         <Card id="coins" className="xl:col-span-9">
           <CardTitle icon={Gauge} sub="Filter by narrative, by what is driving the move, or by a TradFi link. Click a coin to see why it trended.">Solana meme board</CardTitle>
           <CoinBoard coins={coins} />

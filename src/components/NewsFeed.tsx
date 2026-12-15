@@ -92,7 +92,7 @@ export default function NewsFeed({ news, coins, briefing }: { news: NewsSummary;
   const rest = items.filter((i) => i !== lead);
 
   return (
-    <div className="grid gap-6 xl:grid-cols-12">
+    <div className="grid grid-cols-1 gap-6 xl:grid-cols-12">
       <div className="xl:col-span-8 flex flex-col gap-4">
         <div className="flex flex-wrap gap-2">
           {(["all", "relevant", "bullish", "bearish"] as const).map((t) => (

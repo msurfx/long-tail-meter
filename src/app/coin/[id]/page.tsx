@@ -31,7 +31,7 @@ export default async function CoinPage({ params }: { params: Promise<{ id: strin
       </Link>
 
       {/* Header + meter */}
-      <div className="grid gap-6 lg:grid-cols-12 pt-3">
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 pt-3">
         <Card className="lg:col-span-4 flex flex-col items-center text-center" badge={rank}>
           <TokenImg src={coin.image} symbol={coin.symbol} size={72} />
           <h1 className="font-chalk text-3xl mt-2 leading-tight">{coin.name}</h1>
