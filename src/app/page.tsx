@@ -168,7 +168,7 @@ export default async function Home() {
                 {nod.articles.map((art) => (
                   <a key={art.url} href={art.url} target="_blank" rel="noreferrer" className="group flex gap-3 rounded-lg border border-white/10 bg-white/[0.04] p-2 hover:bg-white/10 transition">
                     <div className="w-20 h-14 rounded-md overflow-hidden shrink-0">
-                      <ArticleImage src={art.image} source={art.source} tint="#9945ff" />
+                      <ArticleImage src={art.image} source={art.source} tint="#9945ff" small />
                     </div>
                     <div className="min-w-0">
                       <div className="text-[13px] font-semibold leading-snug line-clamp-2 group-hover:underline">{art.title}</div>
@@ -216,6 +216,21 @@ export default async function Home() {
         </Card>
         </div>
       </div>
+
+      {/* Meter AI chat */}
+      <Card fill="#14f195" id="ask">
+        <div className="flex items-center justify-between mb-3">
+          <div className="flex items-center gap-3">
+            <div className="grid place-items-center w-9 h-9 rounded-xl sol-gradient text-black"><Bot className="w-5 h-5" /></div>
+            <div>
+              <div className="font-chalk text-lg leading-tight">Meter AI</div>
+              <div className="text-xs text-white/55">Ask the board anything: coins, narratives, news, the market</div>
+            </div>
+          </div>
+          <span className="flex items-center gap-1.5 text-[11px] mono text-[#14f195]"><span className="live-dot" />online</span>
+        </div>
+        <AskPanel />
+      </Card>
 
       {/* Front page: news + crypto briefing */}
       <Card id="feed">
@@ -308,7 +323,7 @@ export default async function Home() {
 
       {/* Thesis + AI */}
       <div className="grid gap-6 xl:grid-cols-12">
-        <Card className="xl:col-span-8" fill="#b388ff" id="thesis">
+        <Card className="xl:col-span-12" fill="#b388ff" id="thesis">
           <div className="eyebrow flex items-center gap-1.5"><Activity className="w-3.5 h-3.5" /> Market thesis right now</div>
           <h2 className="font-chalk text-2xl md:text-3xl leading-tight mt-2">{d.thesis.headline}</h2>
           <ul className="mt-3 flex flex-col gap-2 text-sm">
@@ -345,16 +360,6 @@ export default async function Home() {
               </div>
             ))}
           </div>
-        </Card>
-        <Card className="xl:col-span-4" fill="#14f195">
-          <div className="flex items-center justify-between mb-3">
-            <div>
-              <div className="eyebrow flex items-center gap-1.5"><Bot className="w-3.5 h-3.5" /> Meter AI</div>
-              <div className="font-chalk text-lg">Ask the board anything</div>
-            </div>
-            <span className="flex items-center gap-1.5 text-[11px] mono text-[#14f195]"><span className="live-dot" />online</span>
-          </div>
-          <AskPanel />
         </Card>
       </div>
 

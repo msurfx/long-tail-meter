@@ -1,10 +1,11 @@
 import Link from "next/link";
 import SolanaLogo from "./SolanaLogo";
 import ThemeToggle from "./ThemeToggle";
-import { BellRing, Gauge, LayoutDashboard, Newspaper, Table2, Target, Trophy, Wallet } from "lucide-react";
+import { Bot, BellRing, Gauge, LayoutDashboard, Newspaper, Table2, Target, Trophy, Wallet } from "lucide-react";
 
 const NAV = [
   { href: "/", label: "Overview", icon: LayoutDashboard },
+  { href: "/#ask", label: "Ask Meter AI", icon: Bot },
   { href: "/#picks", label: "Top picks", icon: Target },
   { href: "/#feed", label: "Narrative feed", icon: Newspaper },
   { href: "/#leaderboards", label: "Top per pillar", icon: Trophy },

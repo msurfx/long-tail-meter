@@ -27,7 +27,7 @@ function ago(iso: string) {
   return h < 48 ? `${h}h ago` : `${Math.round(h / 24)}d ago`;
 }
 
-export function ArticleImage({ src, source, tint }: { src: string | null; source: string; tint: string }) {
+export function ArticleImage({ src, source, tint, small = false }: { src: string | null; source: string; tint: string; small?: boolean }) {
   const [failed, setFailed] = useState(false);
   const ref = useRef<HTMLImageElement>(null);
   // An image can fail before React hydrates, so check once on mount as well.
@@ -46,8 +46,8 @@ export function ArticleImage({ src, source, tint }: { src: string | null; source
       className="w-full h-full flex flex-col items-center justify-center gap-2"
       style={{ background: `radial-gradient(circle at 30% 20%, ${tint}40, transparent 60%), linear-gradient(135deg, #0b0b14, #151526)` }}
     >
-      <Newspaper className="w-8 h-8" style={{ color: tint }} />
-      <span className="mono text-[10px] uppercase tracking-[0.2em]" style={{ color: "rgba(255,255,255,0.6)" }}>{source}</span>
+      <Newspaper className={small ? "w-5 h-5" : "w-8 h-8"} style={{ color: tint }} />
+      {!small && <span className="mono text-[10px] uppercase tracking-[0.2em]" style={{ color: "rgba(255,255,255,0.6)" }}>{source}</span>}
     </div>
   );
 }
@@ -120,7 +120,7 @@ export default function NewsFeed({ news, coins, briefing }: { news: NewsSummary;
                 <div className="eyebrow">Lead story</div>
                 <div className="flex items-center gap-2 text-[11px] text-white/55 mono">
                   <span style={{ color: SOURCE_TINT[lead.source] ?? "#9945ff" }}>{lead.source}</span>
-                  <span className="inline-flex items-center gap-1"><Clock className="w-3 h-3" />{ago(lead.publishedAt)}</span>
+                  <span suppressHydrationWarning className="inline-flex items-center gap-1"><Clock className="w-3 h-3" />{ago(lead.publishedAt)}</span>
                 </div>
                 <a href={lead.url} target="_blank" rel="noreferrer" className="font-chalk text-2xl leading-tight hover:text-[#14f195]">
                   {lead.title}
@@ -147,7 +147,7 @@ export default function NewsFeed({ news, coins, briefing }: { news: NewsSummary;
                     <div className="p-3 flex flex-col gap-2 flex-1">
                       <div className="flex items-center gap-2 text-[11px] text-white/55 mono">
                         <span style={{ color: tint }}>{i.source}</span>
-                        <span className="inline-flex items-center gap-1"><Clock className="w-3 h-3" />{ago(i.publishedAt)}</span>
+                        <span suppressHydrationWarning className="inline-flex items-center gap-1"><Clock className="w-3 h-3" />{ago(i.publishedAt)}</span>
                       </div>
                       <a href={i.url} target="_blank" rel="noreferrer" className="font-semibold leading-snug text-[15px] hover:text-[#14f195] line-clamp-3">
                         {i.title}

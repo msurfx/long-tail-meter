@@ -4,7 +4,6 @@ import "./globals.css";
 import Sidebar from "@/components/Sidebar";
 import WalletProviders from "@/components/WalletProviders";
 import { TickerTape } from "@/components/Live";
-import AskDock from "@/components/AskDock";
 
 
 const mono = JetBrains_Mono({ variable: "--font-mono-jb", subsets: ["latin"], weight: ["400", "600"] });
@@ -34,7 +33,6 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
               <main className="px-4 md:px-8 py-6">{children}</main>
             </div>
           </div>
-          <AskDock />
         </WalletProviders>
       </body>
     </html>
