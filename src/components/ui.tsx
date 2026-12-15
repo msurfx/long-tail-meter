@@ -95,7 +95,7 @@ export function NarrativeChips({ coin }: { coin: Coin }) {
   return (
     <span className="flex flex-wrap gap-1">
       {coin.narratives.map((k) => (
-        <span key={k} className="pill" style={{ background: `${narrativeByKey[k].color}1f`, color: narrativeByKey[k].color, borderColor: `${narrativeByKey[k].color}55` }}>
+        <span key={k} className="pill" style={{ color: narrativeByKey[k].color, borderColor: `${narrativeByKey[k].color}99` }}>
           {narrativeByKey[k].label}
         </span>
       ))}

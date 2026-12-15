@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowLeft } from "lucide-react";
+import { ArrowLeft, ExternalLink } from "lucide-react";
 import { notFound } from "next/navigation";
 import { getDashboardCached } from "@/lib/cached";
 import { relatedCoins } from "@/lib/data";
@@ -44,6 +44,14 @@ export default async function CoinPage({ params }: { params: Promise<{ id: strin
           <div className="mt-3">
             <NarrativeChips coin={coin} />
           </div>
+          <a
+            href={`https://www.coingecko.com/en/coins/${coin.id}`}
+            target="_blank"
+            rel="noreferrer"
+            className="mt-4 inline-flex items-center gap-2 rounded-lg border border-[#8dc63f]/60 px-3 py-1.5 text-sm font-semibold text-[#8dc63f] hover:bg-[#8dc63f]/10 transition"
+          >
+            View on CoinGecko <ExternalLink className="w-3.5 h-3.5" />
+          </a>
         </Card>
 
         <Card className="lg:col-span-8">
@@ -51,6 +59,9 @@ export default async function CoinPage({ params }: { params: Promise<{ id: strin
             <LivePrice id={coin.id} initial={coin.price} className="text-4xl md:text-5xl font-semibold" />
             <LiveChange id={coin.id} initial={coin.change24h} />
             <span className="flex items-center gap-1.5 text-xs mono text-[#14f195]"><span className="live-dot" />LIVE</span>
+            <a href={`https://www.coingecko.com/en/coins/${coin.id}`} target="_blank" rel="noreferrer" className="ml-auto inline-flex items-center gap-1 text-xs text-white/60 hover:text-[#8dc63f]">
+              CoinGecko <ExternalLink className="w-3 h-3" />
+            </a>
             <span className="text-sm opacity-70">1h {coin.change1h?.toFixed(1) ?? "–"}% · 7d {coin.change7d?.toFixed(1) ?? "–"}%</span>
           </div>
           <div className="text-sm opacity-70 mt-1">

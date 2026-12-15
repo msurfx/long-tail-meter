@@ -3,8 +3,8 @@
 @theme inline {
   --font-sans: var(--font-grotesk);
   --font-mono: var(--font-mono-jb);
-  --color-board: #05060a;
-  --color-board-2: #0b0d14;
+  --color-board: #121433;
+  --color-board-2: #1a1d45;
   --color-chalk: #e8eaf2;
   --color-sol-purple: #9945ff;
   --color-sol-green: #14f195;
@@ -24,11 +24,13 @@ body {
 /* Futuristic canvas: deep black, faint grid, Solana glows. */
 body {
   background-image:
-    radial-gradient(1000px 600px at 10% -10%, rgba(153, 69, 255, 0.18), transparent 60%),
-    radial-gradient(900px 600px at 100% 10%, rgba(20, 241, 149, 0.09), transparent 60%),
-    linear-gradient(rgba(255, 255, 255, 0.025) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(255, 255, 255, 0.025) 1px, transparent 1px);
-  background-size: auto, auto, 44px 44px, 44px 44px;
+    radial-gradient(1200px 700px at 0% -10%, rgba(153, 69, 255, 0.45), transparent 60%),
+    radial-gradient(1000px 700px at 100% 0%, rgba(20, 241, 149, 0.22), transparent 60%),
+    radial-gradient(1100px 800px at 50% 110%, rgba(0, 194, 255, 0.18), transparent 60%),
+    linear-gradient(180deg, #1b1850 0%, #121433 45%, #10183a 100%),
+    linear-gradient(rgba(255, 255, 255, 0.035) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.035) 1px, transparent 1px);
+  background-size: auto, auto, auto, auto, 44px 44px, 44px 44px;
   background-attachment: fixed;
 }
 
@@ -57,11 +59,11 @@ body::after {
 .card {
   --accent: transparent;
   position: relative;
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.14);
   border-radius: 16px;
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.045), rgba(255, 255, 255, 0.015));
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.09), rgba(255, 255, 255, 0.04));
   backdrop-filter: blur(10px);
-  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.4), 0 20px 40px -24px rgba(0, 0, 0, 0.8);
+  box-shadow: 0 20px 40px -24px rgba(5, 4, 30, 0.7);
   transition: border-color 0.2s ease, box-shadow 0.2s ease;
 }
 .card::before {
@@ -92,9 +94,10 @@ body::after {
 }
 
 .pill {
-  border: 1px solid transparent;
-  border-radius: 999px;
-  padding: 1px 9px;
+  border: 1px solid currentColor;
+  background: transparent;
+  border-radius: 6px;
+  padding: 1px 8px;
   font-weight: 600;
   font-size: 11.5px;
   color: #05060a;

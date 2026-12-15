@@ -10,7 +10,7 @@ export default function AskDock() {
   return (
     <>
       {open && (
-        <div className="fixed bottom-20 right-4 z-[60] w-[min(440px,calc(100vw-2rem))] card p-4 bg-[#0b0d14]/95" style={{ "--accent": "#14f195" } as React.CSSProperties}>
+        <div className="fixed bottom-20 right-4 z-[60] w-[min(440px,calc(100vw-2rem))] card p-4 bg-[#1a1d45]/95" style={{ "--accent": "#14f195" } as React.CSSProperties}>
           <div className="flex items-center justify-between mb-3">
             <div className="font-chalk flex items-center gap-2"><Bot className="w-4 h-4 text-[#14f195]" />Ask Meter AI</div>
             <button onClick={() => setOpen(false)} className="text-white/50 hover:text-white text-sm" aria-label="Close">

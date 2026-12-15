@@ -70,7 +70,7 @@ export function TickerTape() {
     );
   });
   return (
-    <div className="sticky top-0 z-40 flex items-center border-b border-white/5 bg-black/70 backdrop-blur h-9 overflow-hidden">
+    <div className="sticky top-0 z-40 flex items-center border-b border-white/5 bg-[#14163a]/80 backdrop-blur h-9 overflow-hidden">
       <div className="flex items-center gap-2 px-3 h-full border-r border-white/10 shrink-0 text-[11px] mono text-[#14f195]">
         <span className="live-dot" /> LIVE
         {lastUpdated > 0 && <span className="text-white/40 hidden md:inline">{new Date(lastUpdated).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" })}</span>}

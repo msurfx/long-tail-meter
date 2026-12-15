@@ -153,7 +153,7 @@ export default function AskPanel({ compact = false }: { compact?: boolean }) {
         )}
       </div>
       <form
-        className="mt-3 flex items-center gap-2 rounded-xl border border-white/10 bg-black/40 px-3 py-2 focus-within:border-[#9945ff]"
+        className="mt-3 flex items-center gap-2 rounded-xl border border-white/10 bg-[#0e1030]/60 px-3 py-2 focus-within:border-[#9945ff]"
         onSubmit={(e) => {
           e.preventDefault();
           ask(input);

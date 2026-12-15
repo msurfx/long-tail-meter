@@ -66,7 +66,7 @@ export default function CoinBoard({ coins }: { coins: Coin[] }) {
               key={ch.label}
               onClick={() => setFilter(ch.f)}
               className="pill transition"
-              style={{ background: active ? ch.color : "transparent", color: active ? "#111" : "#f4f1e8", borderColor: active ? "#000" : "#f4f1e855", boxShadow: active ? "3px 3px 0 #000" : "none" }}
+              style={{ background: active ? `${ch.color}1f` : "transparent", color: ch.color, borderColor: active ? ch.color : `${ch.color}66` }}
             >
               {ch.label}
             </button>

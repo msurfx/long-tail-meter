@@ -10,7 +10,7 @@ import { LiveChange, LivePrice } from "@/components/Live";
 import SolanaLogo from "@/components/SolanaLogo";
 import TopPicks from "@/components/TopPicks";
 import {
-  Activity, AlertTriangle, ArrowRight, ArrowUpRight, Bot, Compass, Crown, Droplets, Eye, Flame, Gauge, Layers,
+  Activity, AlertTriangle, CalendarDays, Globe, ListOrdered, ArrowRight, ArrowUpRight, Bot, Compass, Crown, Droplets, Eye, Flame, Gauge, Layers,
   LineChart, Newspaper, PieChart, RefreshCw, Rocket, Target, TrendingUp, Trophy, BellRing, Landmark, BarChart3,
 } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
@@ -52,36 +52,32 @@ export default async function Home() {
   const voted = coins.filter((c) => c.sentimentUp != null);
   const bullish = voted.length ? voted.reduce((a, c) => a + (c.sentimentUp ?? 0), 0) / voted.length : null;
   const fg = market.fearGreed;
+  const newsTotal = d.news.bullish + d.news.bearish + d.news.neutral || 1;
+  const today = new Date(d.updatedAt).toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
 
   return (
     <div className="flex flex-col gap-8 max-w-[1500px] mx-auto">
-      {/* Header */}
-      <header className="flex flex-wrap items-end justify-between gap-4">
+      {/* Masthead */}
+      <header className="flex flex-wrap items-end justify-between gap-4 border-b border-white/10 pb-4">
         <div>
           <div className="flex items-center gap-3 lg:hidden mb-2">
             <SolanaLogo size={28} />
             <span className="font-chalk text-xl">Narrative Meter</span>
           </div>
-          <div className="eyebrow mb-2 flex items-center gap-2"><span className="live-dot" /> Solana meme intelligence · live</div>
-          <h1 className="font-chalk text-3xl md:text-5xl leading-tight">
+          <div className="eyebrow mb-2 flex flex-wrap items-center gap-2">
+            <span className="live-dot" />
+            <CalendarDays className="w-3.5 h-3.5" />
+            {today}
+            <span className="text-white/30">|</span>
+            <span className="inline-flex items-center gap-1.5 normal-case tracking-normal">
+              SOL {market.sol ? <LivePrice id="solana" initial={market.sol.price} digits={2} /> : "–"}
+              <LiveChange id="solana" initial={market.sol?.change24h ?? null} />
+            </span>
+          </div>
+          <h1 className="font-chalk text-3xl md:text-4xl leading-tight">
             <span className="glitch" data-text="Why is that">Why is that</span> <span className="sol-text">Solana meme</span>{" "}
             <span className="glitch" data-text="pumping?">pumping?</span>
           </h1>
-          <p className="opacity-75 mt-2 max-w-2xl">
-            Meme coins move on narratives, and by the time a pump reaches your timeline you are often the exit liquidity. Narrative Meter puts attention, real money flow and the wider story on one screen, so you can tell hype from real flow in seconds.
-          </p>
-          <div className="mt-4 grid sm:grid-cols-3 gap-3 max-w-3xl text-xs">
-            {[
-              ["01 · Problem", "Hype, money flow and macro live on different sites, so traders find out late."],
-              ["02 · Signal", "One 0–100 meter per coin from attention, liquidity and narrative, with the reason."],
-              ["03 · Edge", "Catch money arriving before the crowd and skip hype with no liquidity behind it."],
-            ].map(([t, b]) => (
-              <div key={t} className="border-l-2 border-[#9945ff] pl-3">
-                <div className="mono text-[#14f195]">{t}</div>
-                <div className="text-white/60 mt-0.5">{b}</div>
-              </div>
-            ))}
-          </div>
         </div>
         <div className="text-right text-xs opacity-80">
           <div>Updated {new Date(d.updatedAt).toUTCString().slice(17, 22)} UTC · refreshes every 5 min</div>
@@ -89,84 +85,8 @@ export default async function Home() {
         </div>
       </header>
 
-      {/* Thesis + top picks */}
-      <div className="grid gap-6 xl:grid-cols-12">
-        <div className="xl:col-span-7 flex flex-col gap-6">
-        <Card fill="#b388ff">
-          <div className="eyebrow flex items-center gap-1.5"><Activity className="w-3.5 h-3.5" /> Market thesis right now</div>
-          <h2 className="font-chalk text-2xl md:text-3xl leading-tight mt-2">{d.thesis.headline}</h2>
-          <ul className="mt-3 flex flex-col gap-2 text-sm">
-            {d.thesis.points.map((p, i) => (
-              <li key={i} className="flex gap-2">
-                <ArrowRight className="w-4 h-4 mt-0.5 text-[#9945ff] shrink-0" />
-                <span>{p}</span>
-              </li>
-            ))}
-          </ul>
-          <div className="grid sm:grid-cols-2 gap-3 mt-4">
-            {(
-              [
-                ["Early money", "Liquidity running ahead of attention: money is in before the crowd.", d.thesis.earlyMoney, "#14f195", Rocket],
-                ["Hype risk", "Attention running ahead of liquidity: easy to pump, hard to exit.", d.thesis.hypeRisk, "#ff5c8a", AlertTriangle],
-              ] as const
-            ).map(([title, sub, ids, bg, Icon]) => (
-              <div key={title} className="rounded-2xl border p-3" style={{ background: `${bg}10`, borderColor: `${bg}44` }}>
-                <div className="font-bold flex items-center gap-1.5"><Icon className="w-4 h-4" style={{ color: bg }} />{title}</div>
-                <div className="text-xs opacity-75 mb-2">{sub}</div>
-                <div className="flex flex-wrap gap-2">
-                  {ids.length === 0 && <span className="text-xs opacity-70">None on the board right now.</span>}
-                  {ids.map((id) => {
-                    const c = coins.find((x) => x.id === id)!;
-                    return (
-                      <Link key={id} href={`/coin/${id}`} className="flex items-center gap-1.5 rounded-full border border-white/10 bg-white/5 px-2 py-0.5 text-sm font-bold hover:-translate-y-0.5 transition">
-                        <TokenImg src={c.image} symbol={c.symbol} size={20} />
-                        {c.symbol}
-                        <span className="opacity-60 font-medium">{c.meter}</span>
-                      </Link>
-                    );
-                  })}
-                </div>
-              </div>
-            ))}
-          </div>
-        </Card>
-        <Card className="flex-1">
-          <CardTitle icon={LineChart} sub="Average 7-day price of each narrative's coins on the board, rebased to 100">Narrative trend, 7 days</CardTitle>
-          {chartNarratives.length ? (
-            <>
-              <ChalkLines
-                series={chartNarratives.map((n) => ({ values: n.index7d, color: n.color, label: n.label }))}
-                baseline={100}
-                labels={["7d ago", "", "", "now"]}
-              />
-              <div className="flex flex-wrap gap-3 mt-2 text-xs">
-                {chartNarratives.map((n) => (
-                  <span key={n.key} className="flex items-center gap-1">
-                    <span className="inline-block w-3 h-3 rounded-full border border-white/10" style={{ background: n.color }} />
-                    {n.label} {pct(n.index7d[n.index7d.length - 1] - 100)}
-                  </span>
-                ))}
-              </div>
-            </>
-          ) : (
-            <p className="opacity-70">Not enough price history yet.</p>
-          )}
-        </Card>
-        </div>
-        <Card className="xl:col-span-5" fill="#14f195" id="picks">
-          <div className="flex items-center justify-between mb-3">
-            <div>
-              <div className="eyebrow flex items-center gap-1.5"><Target className="w-3.5 h-3.5" /> Top picks</div>
-              <div className="font-chalk text-lg">The calls, and the posts behind them</div>
-            </div>
-            <span className="flex items-center gap-1.5 text-[11px] mono text-[#14f195]"><span className="live-dot" />live</span>
-          </div>
-          <TopPicks picks={d.picks} coins={coins} />
-        </Card>
-      </div>
-
       {/* KPI tiles */}
-      <div className="grid gap-5 grid-cols-2 md:grid-cols-3 xl:grid-cols-6 pt-3">
+      <div className="grid gap-5 grid-cols-2 md:grid-cols-3 xl:grid-cols-6 ">
         <Card fill="#ffd166" badge={1} className="col-span-2">
           <div className="eyebrow flex items-center gap-1.5"><Trophy className="w-3.5 h-3.5" /> Narrative of the day</div>
           {hotNarrative ? (
@@ -209,8 +129,136 @@ export default async function Home() {
       </div>
 
 
-      {/* AI + charts row */}
+
+      {/* Front page: news + crypto briefing */}
+      <Card id="feed">
+        <div className="flex flex-wrap items-end justify-between gap-2 mb-4">
+          <div>
+            <div className="eyebrow flex items-center gap-1.5"><Newspaper className="w-3.5 h-3.5" /> The front page</div>
+            <h2 className="font-chalk text-2xl leading-tight">Crypto today, and what it means for Solana memes</h2>
+          </div>
+          <span className="text-xs text-white/55">{d.news.items.length} stories from {d.news.sources.join(", ")}</span>
+        </div>
+        <NewsFeed
+          news={d.news}
+          coins={coins.map((c) => ({ id: c.id, symbol: c.symbol, image: c.image }))}
+          briefing={
+            <>
+              <div className="rounded-xl border border-white/10 bg-white/[0.04] p-4">
+                <div className="eyebrow flex items-center gap-1.5 mb-2"><Globe className="w-3.5 h-3.5" /> Market briefing</div>
+                <div className="font-chalk text-lg leading-snug">{d.thesis.headline}</div>
+                <dl className="grid grid-cols-2 gap-3 mt-4 text-sm">
+                  <div>
+                    <dt className="text-[11px] text-white/50">Global crypto, 24h</dt>
+                    <dd><Change v={market.globalMarketCapChange} /></dd>
+                  </div>
+                  <div>
+                    <dt className="text-[11px] text-white/50">Fear and greed</dt>
+                    <dd className="font-semibold capitalize">{fg ? `${fg.value} · ${fg.label}` : "–"}</dd>
+                  </div>
+                  <div>
+                    <dt className="text-[11px] text-white/50">Solana memes, 24h</dt>
+                    <dd><Change v={market.memeMarketCapChange} /></dd>
+                  </div>
+                  <div>
+                    <dt className="text-[11px] text-white/50">xStocks basket, 24h</dt>
+                    <dd><Change v={market.tradfi.basketChange} /></dd>
+                  </div>
+                </dl>
+              </div>
+              <div className="rounded-xl border border-white/10 bg-white/[0.04] p-4">
+                <div className="eyebrow flex items-center gap-1.5 mb-2"><Gauge className="w-3.5 h-3.5" /> How the news leans</div>
+                <div className="flex h-2.5 rounded-full overflow-hidden bg-white/10">
+                  <div style={{ width: `${(d.news.bullish / newsTotal) * 100}%`, background: "#14f195" }} />
+                  <div style={{ width: `${(d.news.neutral / newsTotal) * 100}%`, background: "#8b8fa3" }} />
+                  <div style={{ width: `${(d.news.bearish / newsTotal) * 100}%`, background: "#ff5c8a" }} />
+                </div>
+                <div className="flex justify-between text-[11px] text-white/60 mt-1.5 mono">
+                  <span>{d.news.bullish} bullish</span>
+                  <span>{d.news.neutral} neutral</span>
+                  <span>{d.news.bearish} bearish</span>
+                </div>
+                {d.news.byNarrative.length > 0 && (
+                  <div className="mt-4">
+                    <div className="text-[11px] text-white/50 mb-1.5">Narratives in the news</div>
+                    <div className="flex flex-wrap gap-1.5">
+                      {d.news.byNarrative.map((n) => (
+                        <span key={n.key} className="pill" style={{ color: n.color, borderColor: `${n.color}99` }}>
+                          {n.label} · {n.count}
+                        </span>
+                      ))}
+                    </div>
+                  </div>
+                )}
+              </div>
+              <div className="rounded-xl border border-white/10 bg-white/[0.04] p-4">
+                <div className="eyebrow flex items-center gap-1.5 mb-2"><ListOrdered className="w-3.5 h-3.5" /> The takeaways</div>
+                <ol className="flex flex-col gap-2.5 text-[13px] text-white/80">
+                  {d.thesis.points.slice(0, 4).map((pt, i) => (
+                    <li key={i} className="flex gap-2.5">
+                      <span className="mono text-[#14f195] text-xs mt-0.5">{String(i + 1).padStart(2, "0")}</span>
+                      <span>{pt}</span>
+                    </li>
+                  ))}
+                </ol>
+              </div>
+            </>
+          }
+        />
+      </Card>
+
+      {/* Top picks, horizontal */}
+        <Card fill="#14f195" id="picks">
+          <div className="flex items-center justify-between mb-3">
+            <div>
+              <div className="eyebrow flex items-center gap-1.5"><Target className="w-3.5 h-3.5" /> Top picks</div>
+              <div className="font-chalk text-lg">The calls, and the posts behind them</div>
+            </div>
+            <span className="flex items-center gap-1.5 text-[11px] mono text-[#14f195]"><span className="live-dot" />live</span>
+          </div>
+          <TopPicks picks={d.picks} coins={coins} />
+        </Card>
+
+      {/* Thesis + AI */}
       <div className="grid gap-6 xl:grid-cols-12">
+        <Card className="xl:col-span-8" fill="#b388ff" id="thesis">
+          <div className="eyebrow flex items-center gap-1.5"><Activity className="w-3.5 h-3.5" /> Market thesis right now</div>
+          <h2 className="font-chalk text-2xl md:text-3xl leading-tight mt-2">{d.thesis.headline}</h2>
+          <ul className="mt-3 flex flex-col gap-2 text-sm">
+            {d.thesis.points.map((p, i) => (
+              <li key={i} className="flex gap-2">
+                <ArrowRight className="w-4 h-4 mt-0.5 text-[#9945ff] shrink-0" />
+                <span>{p}</span>
+              </li>
+            ))}
+          </ul>
+          <div className="grid sm:grid-cols-2 gap-3 mt-4">
+            {(
+              [
+                ["Early money", "Liquidity running ahead of attention: money is in before the crowd.", d.thesis.earlyMoney, "#14f195", Rocket],
+                ["Hype risk", "Attention running ahead of liquidity: easy to pump, hard to exit.", d.thesis.hypeRisk, "#ff5c8a", AlertTriangle],
+              ] as const
+            ).map(([title, sub, ids, bg, Icon]) => (
+              <div key={title} className="rounded-2xl border p-3" style={{ background: `${bg}10`, borderColor: `${bg}44` }}>
+                <div className="font-bold flex items-center gap-1.5"><Icon className="w-4 h-4" style={{ color: bg }} />{title}</div>
+                <div className="text-xs opacity-75 mb-2">{sub}</div>
+                <div className="flex flex-wrap gap-2">
+                  {ids.length === 0 && <span className="text-xs opacity-70">None on the board right now.</span>}
+                  {ids.map((id) => {
+                    const c = coins.find((x) => x.id === id)!;
+                    return (
+                      <Link key={id} href={`/coin/${id}`} className="flex items-center gap-1.5 rounded-full border border-white/10 bg-white/5 px-2 py-0.5 text-sm font-bold hover:-translate-y-0.5 transition">
+                        <TokenImg src={c.image} symbol={c.symbol} size={20} />
+                        {c.symbol}
+                        <span className="opacity-60 font-medium">{c.meter}</span>
+                      </Link>
+                    );
+                  })}
+                </div>
+              </div>
+            ))}
+          </div>
+        </Card>
         <Card className="xl:col-span-4" fill="#14f195">
           <div className="flex items-center justify-between mb-3">
             <div>
@@ -221,7 +269,33 @@ export default async function Home() {
           </div>
           <AskPanel />
         </Card>
+      </div>
+
+      {/* Charts */}
+      <div className="grid gap-6 xl:grid-cols-12">
         <Card className="xl:col-span-5">
+          <CardTitle icon={LineChart} sub="Average 7-day price of each narrative's coins on the board, rebased to 100">Narrative trend, 7 days</CardTitle>
+          {chartNarratives.length ? (
+            <>
+              <ChalkLines
+                series={chartNarratives.map((n) => ({ values: n.index7d, color: n.color, label: n.label }))}
+                baseline={100}
+                labels={["7d ago", "", "", "now"]}
+              />
+              <div className="flex flex-wrap gap-3 mt-2 text-xs">
+                {chartNarratives.map((n) => (
+                  <span key={n.key} className="flex items-center gap-1">
+                    <span className="inline-block w-3 h-3 rounded-full border border-white/10" style={{ background: n.color }} />
+                    {n.label} {pct(n.index7d[n.index7d.length - 1] - 100)}
+                  </span>
+                ))}
+              </div>
+            </>
+          ) : (
+            <p className="opacity-70">Not enough price history yet.</p>
+          )}
+        </Card>
+        <Card className="xl:col-span-4">
           <CardTitle icon={BarChart3} sub="Top 10 coins by meter score, coloured by the pillar driving them">Meter leaders</CardTitle>
           <ChalkColumns items={coins.slice(0, 10).map((c) => ({ id: c.id, label: c.symbol, value: c.meter, color: PILLAR_COLORS[c.driver], image: c.image }))} />
           <div className="flex gap-3 text-xs mt-1">
@@ -269,11 +343,24 @@ export default async function Home() {
         </Card>
       </div>
 
-
-      {/* Narrative feed */}
-      <Card id="feed">
-        <CardTitle icon={Newspaper} sub="Live crypto headlines as articles, tagged with the coins and narratives they mention and the way they lean">Narrative feed</CardTitle>
-        <NewsFeed news={d.news} coins={coins.map((c) => ({ id: c.id, symbol: c.symbol, image: c.image }))} />
+      {/* Why traders use it */}
+      <Card fill="#9945ff">
+        <div className="eyebrow flex items-center gap-1.5"><Target className="w-3.5 h-3.5" /> Why Narrative Meter</div>
+        <p className="opacity-75 mt-2 max-w-2xl">
+            Meme coins move on narratives, and by the time a pump reaches your timeline you are often the exit liquidity. Narrative Meter puts attention, real money flow and the wider story on one screen, so you can tell hype from real flow in seconds.
+          </p>
+          <div className="mt-4 grid sm:grid-cols-3 gap-3 max-w-3xl text-xs">
+            {[
+              ["01 · Problem", "Hype, money flow and macro live on different sites, so traders find out late."],
+              ["02 · Signal", "One 0–100 meter per coin from attention, liquidity and narrative, with the reason."],
+              ["03 · Edge", "Catch money arriving before the crowd and skip hype with no liquidity behind it."],
+            ].map(([t, b]) => (
+              <div key={t} className="border-l-2 border-[#9945ff] pl-3">
+                <div className="mono text-[#14f195]">{t}</div>
+                <div className="text-white/60 mt-0.5">{b}</div>
+              </div>
+            ))}
+          </div>
       </Card>
 
       {/* Leaderboards per pillar */}
