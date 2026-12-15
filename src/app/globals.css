@@ -258,3 +258,66 @@ body::after {
     stroke-dashoffset: 0;
   }
 }
+
+/* ---------- Theme tokens ---------- */
+:root {
+  --ink: #e8eaf2;
+  --muted: #cfd3e6;
+  --line: rgba(255, 255, 255, 0.19);
+  --up: #14f195;
+  --down: #ff5c8a;
+}
+
+/* ---------- Light mode ---------- */
+html.light {
+  color-scheme: light;
+  --ink: #15173a;
+  --muted: #4a4f72;
+  --line: rgba(21, 23, 58, 0.2);
+  --up: #0a9a5f;
+  --down: #e0245e;
+  --color-chalk: #15173a;
+}
+html.light,
+html.light body {
+  background-color: #f4f5fc;
+  color: #15173a;
+}
+html.light body {
+  background-image:
+    radial-gradient(1200px 700px at 0% -10%, rgba(153, 69, 255, 0.16), transparent 60%),
+    radial-gradient(1000px 700px at 100% 0%, rgba(20, 241, 149, 0.14), transparent 60%),
+    radial-gradient(1100px 800px at 50% 110%, rgba(0, 194, 255, 0.1), transparent 60%),
+    linear-gradient(180deg, #f7f4ff 0%, #f4f5fc 50%, #eef6f8 100%),
+    linear-gradient(rgba(21, 23, 58, 0.04) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(21, 23, 58, 0.04) 1px, transparent 1px);
+}
+html.light body::after { display: none; }
+html.light .card {
+  background: rgba(255, 255, 255, 0.86);
+  border-color: rgba(21, 23, 58, 0.1);
+  box-shadow: 0 14px 34px -22px rgba(60, 40, 160, 0.35);
+}
+html.light .card:hover { border-color: rgba(153, 69, 255, 0.4); }
+html.light .card::before { box-shadow: 0 0 10px 0 var(--accent); }
+html.light .badge { color: rgba(21, 23, 58, 0.4); }
+html.light .eyebrow { color: rgba(21, 23, 58, 0.6); }
+html.light .sol-text { background: linear-gradient(90deg, #7b2ff7 0%, #079a68 100%); -webkit-background-clip: text; background-clip: text; }
+html.light .glitch::before,
+html.light .glitch::after { opacity: 0.35; }
+
+/* Utilities written for the dark canvas, re-pointed at ink on light. */
+html.light .text-white { color: #15173a; }
+html.light :is([class^="text-white/"], [class*=" text-white/"]) { color: rgba(21, 23, 58, 0.68); }
+html.light [class*="hover:text-white"]:hover { color: #15173a; }
+html.light :is([class^="bg-white/"], [class*=" bg-white/"]) { background-color: rgba(21, 23, 58, 0.04); }
+html.light [class*="hover:bg-white/"]:hover { background-color: rgba(21, 23, 58, 0.08); }
+html.light :is([class^="border-white"], [class*=" border-white"]) { border-color: rgba(21, 23, 58, 0.12); }
+html.light :is([class*=" bg-[#14163a]"], [class^="bg-[#14163a]"], [class*=" bg-[#1a1d45]"]) { background-color: rgba(255, 255, 255, 0.85); }
+html.light [class*=" bg-[#0e1030]"] { background-color: rgba(21, 23, 58, 0.04); }
+html.light :is([class^="text-[#14f195]"], [class*=" text-[#14f195]"]) { color: #0a9a5f; }
+html.light :is([class^="text-[#b388ff]"], [class*=" text-[#b388ff]"]) { color: #7b2ff7; }
+html.light [class*="hover:text-[#14f195]"]:hover { color: #0a9a5f; }
+html.light .pill { font-weight: 700; }
+html.light .live-dot { background: #0a9a5f; }
+html.light :is([class^="text-[#ff5c8a]"], [class*=" text-[#ff5c8a]"]) { color: #e0245e; }

@@ -45,7 +45,7 @@ export default function CoinBoard({ coins }: { coins: Coin[] }) {
   const shown = useMemo(() => coins.filter((c) => matches(c, filter)), [coins, filter]);
 
   const chips: { label: string; f: Filter; color: string }[] = [
-    { label: "All", f: { type: "all" }, color: "#f4f1e8" },
+    { label: "All", f: { type: "all" }, color: "var(--ink)" },
     ...NARRATIVES.filter((n) => coins.some((c) => c.narratives.includes(n.key))).map((n) => ({
       label: n.label,
       f: { type: "narrative", key: n.key } as Filter,
@@ -78,7 +78,7 @@ export default function CoinBoard({ coins }: { coins: Coin[] }) {
               key={v}
               onClick={() => setView(v)}
               className="px-3 py-1 text-sm font-bold"
-              style={{ background: view === v ? "#9945ff" : "transparent", color: view === v ? "#fff" : "#e8eaf2" }}
+              style={{ background: view === v ? "#9945ff" : "transparent", color: view === v ? "#fff" : "var(--ink)" }}
             >
               <span className="inline-flex items-center gap-1.5">{v === "grid" ? <><LayoutGrid className="w-3.5 h-3.5" /> Grid</> : <><List className="w-3.5 h-3.5" /> List</>}</span>
             </button>

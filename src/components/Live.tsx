@@ -30,7 +30,7 @@ export function LiveChange({ id, initial }: { id: string; initial: number | null
   if (v == null) return <span className="opacity-50">–</span>;
   const up = v >= 0;
   return (
-    <span className="pill mono" style={{ background: up ? "rgba(20,241,149,.12)" : "rgba(255,92,138,.12)", color: up ? "#14f195" : "#ff5c8a", borderColor: up ? "rgba(20,241,149,.35)" : "rgba(255,92,138,.35)" }}>
+    <span className="pill mono" style={{ background: up ? "rgba(20,241,149,.12)" : "rgba(255,92,138,.12)", color: up ? "var(--up)" : "var(--down)", borderColor: up ? "rgba(20,241,149,.35)" : "rgba(255,92,138,.35)" }}>
       {up ? "+" : ""}
       {v.toFixed(1)}%
     </span>

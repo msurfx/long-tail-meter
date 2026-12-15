@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import type { NewsSummary } from "@/lib/types";
 import { narrativeByKey } from "@/lib/narratives";
 import { TokenImg } from "./ui";
@@ -27,12 +27,18 @@ function ago(iso: string) {
   return h < 48 ? `${h}h ago` : `${Math.round(h / 24)}d ago`;
 }
 
-function ArticleImage({ src, source, tint }: { src: string | null; source: string; tint: string }) {
+export function ArticleImage({ src, source, tint }: { src: string | null; source: string; tint: string }) {
   const [failed, setFailed] = useState(false);
+  const ref = useRef<HTMLImageElement>(null);
+  // An image can fail before React hydrates, so check once on mount as well.
+  useEffect(() => {
+    const el = ref.current;
+    if (el && el.complete && el.naturalWidth === 0) setFailed(true);
+  }, []);
   if (src && !failed) {
     return (
       // eslint-disable-next-line @next/next/no-img-element
-      <img src={src} alt="" loading="lazy" onError={() => setFailed(true)} className="w-full h-full object-cover opacity-85 group-hover:opacity-100 group-hover:scale-[1.03] transition duration-500" />
+      <img ref={ref} src={src} alt="" loading="lazy" onError={() => setFailed(true)} className="w-full h-full object-cover opacity-85 group-hover:opacity-100 group-hover:scale-[1.03] transition duration-500" />
     );
   }
   return (
@@ -41,7 +47,7 @@ function ArticleImage({ src, source, tint }: { src: string | null; source: strin
       style={{ background: `radial-gradient(circle at 30% 20%, ${tint}40, transparent 60%), linear-gradient(135deg, #0b0b14, #151526)` }}
     >
       <Newspaper className="w-8 h-8" style={{ color: tint }} />
-      <span className="mono text-[10px] uppercase tracking-[0.2em] text-white/60">{source}</span>
+      <span className="mono text-[10px] uppercase tracking-[0.2em]" style={{ color: "rgba(255,255,255,0.6)" }}>{source}</span>
     </div>
   );
 }
@@ -94,7 +100,7 @@ export default function NewsFeed({ news, coins, briefing }: { news: NewsSummary;
               key={t}
               onClick={() => setTab(t)}
               className="pill"
-              style={{ color: tab === t ? "#14f195" : "#cfd3e6", borderColor: tab === t ? "#14f195" : "#ffffff30", background: tab === t ? "#14f19514" : "transparent" }}
+              style={{ color: tab === t ? "#14f195" : "var(--muted)", borderColor: tab === t ? "#14f195" : "var(--line)", background: tab === t ? "#14f19514" : "transparent" }}
             >
               {t === "all" ? "Top stories" : t === "relevant" ? "Memes and Solana" : t[0].toUpperCase() + t.slice(1)}
             </button>

@@ -1,5 +1,6 @@
 import Link from "next/link";
 import SolanaLogo from "./SolanaLogo";
+import ThemeToggle from "./ThemeToggle";
 import { BellRing, Gauge, LayoutDashboard, Newspaper, Table2, Target, Trophy, Wallet } from "lucide-react";
 
 const NAV = [
@@ -34,7 +35,8 @@ export default function Sidebar() {
           </Link>
         ))}
       </nav>
-      <div className="mt-auto card p-4 text-sm text-white/70" style={{ "--accent": "#9945ff" } as React.CSSProperties}>
+      <div className="mt-auto"><ThemeToggle /></div>
+      <div className="card p-4 text-sm text-white/70" style={{ "--accent": "#9945ff" } as React.CSSProperties}>
         <div className="font-chalk text-base leading-none mb-1 flex items-center gap-2"><Gauge className="w-4 h-4 text-[#14f195]" />How it scores</div>
         <p>Meter = 35% attention + 40% liquidity + 25% narrative. Each signal is ranked against the other coins on the board.</p>
       </div>

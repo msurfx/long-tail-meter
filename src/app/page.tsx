@@ -3,12 +3,13 @@ import { getDashboardCached } from "@/lib/cached";
 import { pct, usd } from "@/lib/format";
 import { ChalkColumns, ChalkLines, ChalkRing } from "@/components/Chalk";
 import CoinBoard from "@/components/CoinBoard";
-import NewsFeed from "@/components/NewsFeed";
+import NewsFeed, { ArticleImage } from "@/components/NewsFeed";
 import XVoices from "@/components/XVoices";
 import AskPanel from "@/components/AskPanel";
 import { LiveChange, LivePrice } from "@/components/Live";
 import SolanaLogo from "@/components/SolanaLogo";
 import TopPicks from "@/components/TopPicks";
+import ThemeToggle from "@/components/ThemeToggle";
 import {
   Activity, AlertTriangle, CalendarDays, Globe, ListOrdered, ArrowRight, ArrowUpRight, Bot, Compass, Crown, Droplets, Eye, Flame, Gauge, Layers,
   LineChart, Newspaper, PieChart, RefreshCw, Rocket, Target, TrendingUp, Trophy, BellRing, Landmark, BarChart3,
@@ -52,6 +53,54 @@ export default async function Home() {
   const voted = coins.filter((c) => c.sentimentUp != null);
   const bullish = voted.length ? voted.reduce((a, c) => a + (c.sentimentUp ?? 0), 0) / voted.length : null;
   const fg = market.fearGreed;
+
+  // Narrative of the day: the biggest 24h category move, with the numbers and stories that back it.
+  const nod = hotNarrative
+    ? (() => {
+        const byMove = [...liveNarratives].filter((x) => x.change24h != null).sort((x, y) => (y.change24h ?? 0) - (x.change24h ?? 0));
+        const byVol = [...liveNarratives].sort((x, y) => y.volumeShare - x.volumeShare);
+        const newsCount = (k: string) => d.news.byNarrative.find((x) => x.key === k)?.count ?? 0;
+        const byNews = [...liveNarratives].sort((x, y) => newsCount(y.key) - newsCount(x.key));
+        // Blend: 40% price move, 40% share of volume, 20% news flow, each as a rank. Narratives with fewer than 3 coins sit out.
+        const pool = liveNarratives.filter((x) => x.coinCount >= 3);
+        const rankScore = (list: typeof liveNarratives, k: string) => 1 - list.findIndex((x) => x.key === k) / Math.max(1, list.length - 1);
+        const scored = (pool.length ? pool : liveNarratives)
+          .map((x) => ({ x, score: 0.4 * rankScore(byMove, x.key) + 0.4 * rankScore(byVol, x.key) + 0.2 * rankScore(byNews, x.key) }))
+          .sort((a, b) => b.score - a.score);
+        const n = scored[0].x;
+        const ranked = scored.map((r) => r.x);
+        const runnerUp = ranked[1] ?? null;
+        const moveRank = byMove.findIndex((x) => x.key === n.key) + 1;
+        const volRank = byVol.findIndex((x) => x.key === n.key) + 1;
+        const idx = n.index7d;
+        const week = idx.length > 1 ? idx[idx.length - 1] - 100 : null;
+        const members = coins.filter((c) => c.narratives.includes(n.key));
+        const leaders = [...members].sort((x, y) => y.meter - x.meter).slice(0, 4);
+        const press = d.news.byNarrative.find((x) => x.key === n.key);
+        const memberIds = new Set(members.map((c) => c.id));
+        const allArticles = [
+          ...d.news.items.filter((i) => i.narratives.includes(n.key)),
+          ...d.news.items.filter((i) => !i.narratives.includes(n.key) && i.coinIds.some((id) => memberIds.has(id))),
+        ];
+        const articles = allArticles.slice(0, 3);
+        const gap = runnerUp?.change24h != null && n.change24h != null ? n.change24h - runnerUp.change24h : null;
+        const mood = (market.globalMarketCapChange ?? 0) < 0 && (n.change24h ?? 0) > (market.globalMarketCapChange ?? 0) ? "while the wider market is red" : "with the wider market";
+        const why = [
+          `${n.label} leads Solana memes today on a blend of price move, share of volume and news flow.`,
+          `Its coins moved ${pct(n.change24h)} in 24h ${mood} (global ${pct(market.globalMarketCapChange)})${moveRank === 1 ? ", the best move of any narrative" : `, #${moveRank} by price move`}.`,
+          gap != null && runnerUp && gap > 0 ? `That is ${gap.toFixed(1)} points better than ${runnerUp.label}.` : "",
+          `It carries ${(n.volumeShare * 100).toFixed(0)}% of meme volume on the board${volRank === 1 ? ", the most of any narrative" : `, #${volRank} by volume`}, across ${n.coinCount} coins.`,
+          allArticles.length ? `${allArticles.length} recent ${allArticles.length === 1 ? "story mentions" : "stories mention"} it or its coins.` : "No stories mention it yet, so this is a market-led move, not a news-led one.",
+        ].filter(Boolean).join(" ");
+        const metrics = [
+          { label: "24h move", value: pct(n.change24h), note: `rank ${moveRank} of ${byMove.length}` },
+          { label: "Volume share", value: `${(n.volumeShare * 100).toFixed(1)}%`, note: `rank ${volRank} of ${byVol.length}` },
+          { label: "7d trend", value: week != null ? pct(week) : "–", note: "member coin index" },
+          { label: "In the news", value: String(allArticles.length), note: press ? (press.lean > 0.15 ? "leaning bullish" : press.lean < -0.15 ? "leaning bearish" : "neutral lean") : allArticles.length ? "via its coins" : "no stories" },
+        ];
+        return { n, why, metrics, leaders, articles, runnerUp };
+      })()
+    : null;
   const newsTotal = d.news.bullish + d.news.bearish + d.news.neutral || 1;
   const today = new Date(d.updatedAt).toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
 
@@ -79,46 +128,92 @@ export default async function Home() {
             <span className="glitch" data-text="pumping?">pumping?</span>
           </h1>
         </div>
-        <div className="text-right text-xs opacity-80">
+        <div className="text-right text-xs opacity-80 flex flex-col items-end gap-1.5">
+          <ThemeToggle />
           <div>Updated {new Date(d.updatedAt).toUTCString().slice(17, 22)} UTC · refreshes every 5 min</div>
           <Attribution />
         </div>
       </header>
 
-      {/* KPI tiles */}
-      <div className="grid gap-5 grid-cols-2 md:grid-cols-3 xl:grid-cols-6 ">
-        <Card fill="#ffd166" badge={1} className="col-span-2">
+      {/* Narrative of the day + market tiles */}
+      <div className="grid gap-5 xl:grid-cols-12">
+        <Card fill="#ffd166" badge={1} className="xl:col-span-8">
           <div className="eyebrow flex items-center gap-1.5"><Trophy className="w-3.5 h-3.5" /> Narrative of the day</div>
-          {hotNarrative ? (
-            <>
-              <div className="font-chalk text-4xl md:text-5xl leading-tight sol-text">{hotNarrative.label}</div>
-              <div className="mt-1 flex items-center gap-2 text-sm">
-                <Change v={hotNarrative.change24h} /> category market cap in 24h · {Math.round(hotNarrative.volumeShare * 100)}% of meme volume on the board
+          {nod ? (
+            <div className="grid gap-5 lg:grid-cols-5 mt-1">
+              <div className="lg:col-span-3 flex flex-col gap-3">
+                <div className="flex flex-wrap items-end gap-3">
+                  <div className="font-chalk text-4xl md:text-5xl leading-none sol-text">{nod.n.label}</div>
+                  <Change v={nod.n.change24h} className="mb-1" />
+                </div>
+                <p className="text-sm text-white/80 leading-relaxed">{nod.why}</p>
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                  {nod.metrics.map((m) => (
+                    <div key={m.label} className="rounded-lg border border-white/10 bg-white/[0.04] px-2.5 py-2">
+                      <div className="text-[10px] uppercase tracking-wider text-white/50">{m.label}</div>
+                      <div className="mono text-base font-semibold mt-0.5">{m.value}</div>
+                      <div className="text-[10px] text-white/50">{m.note}</div>
+                    </div>
+                  ))}
+                </div>
+                {nod.leaders.length > 0 && (
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className="text-[11px] text-white/50">Leading coins</span>
+                    {nod.leaders.map((c) => (
+                      <Link key={c.id} href={`/coin/${c.id}`} className="flex items-center gap-1.5 rounded-md border border-white/10 bg-white/5 px-2 py-0.5 text-xs font-semibold hover:bg-white/10">
+                        <TokenImg src={c.image} symbol={c.symbol} size={18} />
+                        {c.symbol}
+                        <Change v={c.change24h} />
+                      </Link>
+                    ))}
+                  </div>
+                )}
               </div>
-            </>
+              <div className="lg:col-span-2 flex flex-col gap-2">
+                <div className="text-[11px] uppercase tracking-wider text-white/50 flex items-center gap-1.5"><Newspaper className="w-3.5 h-3.5" /> The story behind it</div>
+                {nod.articles.length === 0 && <p className="text-xs text-white/60">No article tagged with this narrative on this refresh. The call rests on the market numbers.</p>}
+                {nod.articles.map((art) => (
+                  <a key={art.url} href={art.url} target="_blank" rel="noreferrer" className="group flex gap-3 rounded-lg border border-white/10 bg-white/[0.04] p-2 hover:bg-white/10 transition">
+                    <div className="w-20 h-14 rounded-md overflow-hidden shrink-0">
+                      <ArticleImage src={art.image} source={art.source} tint="#9945ff" />
+                    </div>
+                    <div className="min-w-0">
+                      <div className="text-[13px] font-semibold leading-snug line-clamp-2 group-hover:underline">{art.title}</div>
+                      <div className="text-[11px] text-white/50 mt-0.5 flex items-center gap-1">{art.source} · {art.lean} <ArrowUpRight className="w-3 h-3" /></div>
+                    </div>
+                  </a>
+                ))}
+                {nod.runnerUp && (
+                  <p className="text-[11px] text-white/55 mt-1">
+                    Next in line: {nod.runnerUp.label} ({pct(nod.runnerUp.change24h)} in 24h, {(nod.runnerUp.volumeShare * 100).toFixed(0)}% of volume). Ranked on 40% price move, 40% share of volume and 20% news flow.
+                  </p>
+                )}
+              </div>
+            </div>
           ) : (
             <div className="text-2xl font-bold">No clear leader</div>
           )}
         </Card>
-        <Card badge={2}>
+        <div className="xl:col-span-4 grid grid-cols-2 gap-5">
+        <Card className="!p-4">
           <div className="text-xs opacity-70">Solana meme market cap</div>
           <div className="text-2xl font-bold">{usd(market.memeMarketCap)}</div>
           <Change v={market.memeMarketCapChange} className="mt-1 inline-block" />
         </Card>
-        <Card badge={3}>
+        <Card className="!p-4">
           <div className="text-xs opacity-70">Solana meme volume 24h</div>
           <div className="text-2xl font-bold">{usd(market.memeVolume24h)}</div>
           <div className="text-xs opacity-70 mt-1">vol / mcap {market.memeVolume24h && market.memeMarketCap ? `${((market.memeVolume24h / market.memeMarketCap) * 100).toFixed(0)}%` : "–"}</div>
         </Card>
-        <Card badge={4} className="flex items-center gap-3">
-          {fg ? <ChalkRing value={fg.value} size={70} color={fg.value < 40 ? "#ff8fab" : fg.value > 60 ? "#14f195" : "#ffd166"} /> : null}
+        <Card className="flex items-center gap-3 !p-4">
+          {fg ? <ChalkRing value={fg.value} size={58} color={fg.value < 40 ? "#ff8fab" : fg.value > 60 ? "#14f195" : "#ffd166"} /> : null}
           <div>
             <div className="text-xs opacity-70">Fear and greed</div>
             <div className="font-bold capitalize">{fg?.label ?? "–"}</div>
             <div className="text-xs opacity-70">Global mcap {pct(market.globalMarketCapChange)}</div>
           </div>
         </Card>
-        <Card badge={5} className="flex items-center gap-3">
+        <Card className="flex items-center gap-3 !p-4">
           <SolanaLogo size={34} />
           <div>
             <div className="text-xs opacity-70">SOL price</div>
@@ -126,9 +221,8 @@ export default async function Home() {
             <LiveChange id="solana" initial={market.sol?.change24h ?? null} />
           </div>
         </Card>
+        </div>
       </div>
-
-
 
       {/* Front page: news + crypto briefing */}
       <Card id="feed">
