@@ -327,3 +327,15 @@ html.light :is([class^="text-[#ff5c8a]"], [class*=" text-[#ff5c8a]"]) { color: #
 .grid > *,
 main > * { min-width: 0; }
 html, body { overflow-x: clip; max-width: 100%; }
+
+/* View tabs: hide what doesn't belong to the chosen view. */
+[data-view="news"] [data-only="markets"],
+[data-view="markets"] [data-only="news"],
+[data-view="news"] [data-only="all"],
+[data-view="markets"] [data-only="all"] { display: none !important; }
+[data-view="news"] .nod-card,
+[data-view="markets"] .top-tiles { grid-column: 1 / -1; }
+@media (min-width: 640px) {
+  [data-view="markets"] .top-tiles { grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); }
+}
+html.light [data-view] > .sticky { background-color: rgba(255, 255, 255, 0.85); }

@@ -10,6 +10,8 @@ import AskPanel from "@/components/AskPanel";
 import { LiveChange, LivePrice } from "@/components/Live";
 import SolanaLogo from "@/components/SolanaLogo";
 import TopPicks from "@/components/TopPicks";
+import LiveMovers from "@/components/LiveMovers";
+import ViewTabs from "@/components/ViewTabs";
 import ThemeToggle from "@/components/ThemeToggle";
 import {
   Activity, AlertTriangle, CalendarDays, Globe, ListOrdered, ArrowRight, ArrowUpRight, Bot, Compass, Crown, Droplets, Eye, Flame, Gauge, Layers,
@@ -128,9 +130,10 @@ export default async function Home() {
         </div>
       </header>
 
+      <ViewTabs>
       {/* Narrative of the day + market tiles */}
       <div className="grid grid-cols-1 gap-5 xl:grid-cols-12">
-        <Card fill="#ffd166" badge={1} className="xl:col-span-8">
+        <Card fill="#ffd166" badge={1} className="xl:col-span-8 nod-card" data-only="news">
           <div className="eyebrow flex items-center gap-1.5"><Trophy className="w-3.5 h-3.5" /> Narrative of the day</div>
           {nod ? (
             <div className="grid grid-cols-1 gap-5 lg:grid-cols-5 mt-1">
@@ -187,7 +190,21 @@ export default async function Home() {
             <div className="text-2xl font-bold">No clear leader</div>
           )}
         </Card>
-        <div className="xl:col-span-4 grid grid-cols-2 gap-5">
+        <div className="xl:col-span-4 grid grid-cols-2 gap-5 top-tiles content-start" data-only="markets">
+        <Card fill="#b388ff" className="col-span-2 !p-4">
+          <div className="eyebrow flex items-center gap-1.5"><Crown className="w-3.5 h-3.5" /> Top of the board</div>
+          <div className="flex items-center gap-3 mt-2">
+            <TokenImg src={top.image} symbol={top.symbol} size={44} href={`/coin/${top.id}`} />
+            <div>
+              <div className="font-black text-2xl">{top.symbol}</div>
+              <div className="text-sm flex items-center gap-2">Meter {top.meter} <LivePrice id={top.id} initial={top.price} className="mono" /> <LiveChange id={top.id} initial={top.change24h} /></div>
+            </div>
+          </div>
+          <p className="text-sm mt-2 line-clamp-3">{top.why}</p>
+          <Link href={`/coin/${top.id}`} className="inline-block mt-3 pill bg-[#9945ff]! text-white!">
+            Open {top.symbol} <ArrowRight className="inline w-3.5 h-3.5" />
+          </Link>
+        </Card>
         <Card className="!p-4">
           <div className="text-xs opacity-70">Solana meme market cap</div>
           <div className="text-2xl font-bold">{usd(market.memeMarketCap)}</div>
@@ -233,7 +250,7 @@ export default async function Home() {
       </Card>
 
       {/* Front page: news + crypto briefing */}
-      <Card id="feed">
+      <Card id="feed" data-only="news">
         <div className="flex flex-wrap items-end justify-between gap-2 mb-4">
           <div>
             <div className="eyebrow flex items-center gap-1.5"><Newspaper className="w-3.5 h-3.5" /> The front page</div>
@@ -294,6 +311,10 @@ export default async function Home() {
                 )}
               </div>
               <div className="rounded-xl border border-white/10 bg-white/[0.04] p-4">
+                <div className="eyebrow flex items-center gap-1.5 mb-2"><Activity className="w-3.5 h-3.5" /> Voices on X</div>
+                <XVoices posts={d.news.posts} />
+              </div>
+              <div className="rounded-xl border border-white/10 bg-white/[0.04] p-4">
                 <div className="eyebrow flex items-center gap-1.5 mb-2"><ListOrdered className="w-3.5 h-3.5" /> The takeaways</div>
                 <ol className="flex flex-col gap-2.5 text-[13px] text-white/80">
                   {d.thesis.points.slice(0, 4).map((pt, i) => (
@@ -310,7 +331,7 @@ export default async function Home() {
       </Card>
 
       {/* Top picks, horizontal */}
-        <Card fill="#14f195" id="picks">
+        <Card fill="#14f195" id="picks" data-only="markets">
           <div className="flex items-center justify-between mb-3">
             <div>
               <div className="eyebrow flex items-center gap-1.5"><Target className="w-3.5 h-3.5" /> Top picks</div>
@@ -363,9 +384,35 @@ export default async function Home() {
         </Card>
       </div>
 
+      {/* Meter leaders with live price action */}
+      <Card data-only="markets" id="movers">
+        <CardTitle icon={BarChart3} sub="Top 10 by meter score with live price, and the move over the last 1 and 5 minutes">Meter leaders, live</CardTitle>
+        <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
+          <div className="lg:col-span-5">
+          <ChalkColumns items={coins.slice(0, 10).map((c) => ({ id: c.id, label: c.symbol, value: c.meter, color: PILLAR_COLORS[c.driver], image: c.image }))} />
+          <div className="flex gap-3 text-xs mt-1">
+            {(["attention", "liquidity", "narrative"] as const).map((k) => (
+              <span key={k} className="flex items-center gap-1 capitalize">
+                <span className="inline-block w-3 h-3 rounded-sm border border-white/10" style={{ background: PILLAR_COLORS[k] }} />
+                {k}-led
+              </span>
+            ))}
+          </div>
+          </div>
+          <div className="lg:col-span-7">
+            <LiveMovers
+              rows={coins.slice(0, 10).map((c) => ({
+                id: c.id, symbol: c.symbol, image: c.image, meter: c.meter, price: c.price, change24h: c.change24h,
+                color: PILLAR_STROKES[c.driver], trending: c.trendingRank != null || c.trendingPool,
+              }))}
+            />
+          </div>
+        </div>
+      </Card>
+
       {/* Charts */}
-      <div className="grid grid-cols-1 gap-6 xl:grid-cols-12">
-        <Card className="xl:col-span-5">
+      <div className="grid grid-cols-1 gap-6 xl:grid-cols-12" data-only="markets">
+        <Card className="xl:col-span-7">
           <CardTitle icon={LineChart} sub="Average 7-day price of each narrative's coins on the board, rebased to 100">Narrative trend, 7 days</CardTitle>
           {chartNarratives.length ? (
             <>
@@ -387,19 +434,7 @@ export default async function Home() {
             <p className="opacity-70">Not enough price history yet.</p>
           )}
         </Card>
-        <Card className="xl:col-span-4">
-          <CardTitle icon={BarChart3} sub="Top 10 coins by meter score, coloured by the pillar driving them">Meter leaders</CardTitle>
-          <ChalkColumns items={coins.slice(0, 10).map((c) => ({ id: c.id, label: c.symbol, value: c.meter, color: PILLAR_COLORS[c.driver], image: c.image }))} />
-          <div className="flex gap-3 text-xs mt-1">
-            {(["attention", "liquidity", "narrative"] as const).map((k) => (
-              <span key={k} className="flex items-center gap-1 capitalize">
-                <span className="inline-block w-3 h-3 rounded-sm border border-white/10" style={{ background: PILLAR_COLORS[k] }} />
-                {k}-led
-              </span>
-            ))}
-          </div>
-        </Card>
-        <Card className="xl:col-span-3">
+        <Card className="xl:col-span-5">
           <CardTitle icon={PieChart} sub="Each narrative's share of 24h volume across the board">Share of volume</CardTitle>
           <div className="flex flex-col gap-2">
             {[...liveNarratives].sort((a, b) => b.volumeShare - a.volumeShare).map((n) => (
@@ -436,7 +471,7 @@ export default async function Home() {
       </div>
 
       {/* Why traders use it */}
-      <Card fill="#9945ff">
+      <Card fill="#9945ff" data-only="all">
         <div className="eyebrow flex items-center gap-1.5"><Target className="w-3.5 h-3.5" /> Why MemeWire Daily</div>
         <p className="opacity-75 mt-2 max-w-2xl">
             Meme coins move on narratives, and by the time a pump reaches your timeline you are often the exit liquidity. MemeWire Daily puts attention, real money flow and the wider story on one screen, so you can tell hype from real flow in seconds.
@@ -456,7 +491,7 @@ export default async function Home() {
       </Card>
 
       {/* Leaderboards per pillar */}
-      <div id="leaderboards" className="grid grid-cols-1 gap-6 lg:grid-cols-3 pt-3">
+      <div id="leaderboards" data-only="markets" className="grid grid-cols-1 gap-6 lg:grid-cols-3 pt-3">
         {(
           [
             ["attention", "Top attention", "Trending searches, sentiment votes, watchlists"],
@@ -488,7 +523,7 @@ export default async function Home() {
       </div>
 
       {/* Coins + alerts */}
-      <div className="grid grid-cols-1 gap-6 xl:grid-cols-12">
+      <div className="grid grid-cols-1 gap-6 xl:grid-cols-12" data-only="markets">
         <Card id="coins" className="xl:col-span-9">
           <CardTitle icon={Gauge} sub="Filter by narrative, by what is driving the move, or by a TradFi link. Click a coin to see why it trended.">Solana meme board</CardTitle>
           <CoinBoard coins={coins} />
@@ -521,10 +556,6 @@ export default async function Home() {
               })}
             </div>
           </Card>
-          <Card>
-            <CardTitle icon={Activity} sub="Real X posts that today's crypto stories are built on, shown without an X login">Voices on X</CardTitle>
-            <XVoices posts={d.news.posts} />
-          </Card>
           <Card fill="#4cc9f0">
             <CardTitle icon={Landmark} sub="Tokenized stocks on Solana, the TradFi signal in the Narrative pillar">Stonks check</CardTitle>
             {market.tradfi.leaders.length ? (
@@ -543,22 +574,10 @@ export default async function Home() {
             )}
             <div className="text-xs mt-3">Basket 24h: {pct(market.tradfi.basketChange)}</div>
           </Card>
-          <Card fill="#b388ff">
-            <div className="eyebrow flex items-center gap-1.5"><Crown className="w-3.5 h-3.5" /> Top of the board</div>
-            <div className="flex items-center gap-3 mt-2">
-              <TokenImg src={top.image} symbol={top.symbol} size={44} href={`/coin/${top.id}`} />
-              <div>
-                <div className="font-black text-2xl">{top.symbol}</div>
-                <div className="text-sm">Meter {top.meter}</div>
-              </div>
-            </div>
-            <p className="text-sm mt-2">{top.why}</p>
-            <Link href={`/coin/${top.id}`} className="inline-block mt-3 pill bg-[#9945ff]! text-white!">
-              Open {top.symbol} <ArrowRight className="inline w-3.5 h-3.5" />
-            </Link>
-          </Card>
         </div>
       </div>
+
+      </ViewTabs>
 
       <footer className="card flex flex-wrap items-center justify-between gap-3 px-5 py-3 text-sm">
         <span className="flex items-center gap-2">

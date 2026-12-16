@@ -52,15 +52,17 @@ export function Card({
   badge,
   fill,
   id,
+  "data-only": only,
 }: {
   children: React.ReactNode;
   className?: string;
   badge?: number | string;
   fill?: string;
   id?: string;
+  "data-only"?: "news" | "markets" | "all";
 }) {
   return (
-    <section id={id} className={`card p-4 md:p-5 ${className}`} style={fill ? ({ "--accent": fill } as React.CSSProperties) : undefined}>
+    <section id={id} data-only={only} className={`card p-4 md:p-5 ${className}`} style={fill ? ({ "--accent": fill } as React.CSSProperties) : undefined}>
       {badge != null && <span className="badge">{String(badge).padStart(2, "0")}</span>}
       {children}
     </section>

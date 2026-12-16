@@ -11,13 +11,13 @@ export async function GET(req: NextRequest) {
     .slice(0, 80)
     .sort();
   if (!ids.length) return NextResponse.json({});
-  const data = await cg<Record<string, { usd: number; usd_24h_change?: number; usd_24h_vol?: number }>>(
-    `/simple/price?ids=${ids.join(",")}&vs_currencies=usd&include_24hr_change=true&include_24hr_vol=true`,
+  const data = await cg<Record<string, { usd: number; usd_24h_change?: number; usd_24h_vol?: number; last_updated_at?: number }>>(
+    `/simple/price?ids=${ids.join(",")}&vs_currencies=usd&include_24hr_change=true&include_24hr_vol=true&include_last_updated_at=true`,
     20,
   );
-  const out: Record<string, { price: number; change24h: number | null; volume24h: number | null }> = {};
+  const out: Record<string, { price: number; change24h: number | null; volume24h: number | null; updatedAt: number | null }> = {};
   for (const [id, v] of Object.entries(data ?? {})) {
-    out[id] = { price: v.usd, change24h: v.usd_24h_change ?? null, volume24h: v.usd_24h_vol ?? null };
+    out[id] = { price: v.usd, change24h: v.usd_24h_change ?? null, volume24h: v.usd_24h_vol ?? null, updatedAt: v.last_updated_at ? v.last_updated_at * 1000 : null };
   }
   return NextResponse.json(out, { headers: { "cache-control": "public, s-maxage=20, stale-while-revalidate=40" } });
 }
