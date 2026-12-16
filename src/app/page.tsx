@@ -7,6 +7,7 @@ import CoinBoard from "@/components/CoinBoard";
 import NewsFeed, { ArticleImage } from "@/components/NewsFeed";
 import XVoices from "@/components/XVoices";
 import DgenFeed from "@/components/DgenFeed";
+import AutoRefresh from "@/components/AutoRefresh";
 import AskPanel from "@/components/AskPanel";
 import { LiveChange, LivePrice } from "@/components/Live";
 import SolanaLogo from "@/components/SolanaLogo";
@@ -26,7 +27,7 @@ import type { LucideIcon } from "lucide-react";
 import { Attribution, Card, CardTitle, Change, CoinLink, PILLAR_COLORS, PILLAR_STROKES, TokenImg } from "@/components/ui";
 import type { Alert, Coin } from "@/lib/types";
 
-export const revalidate = 300;
+export const revalidate = 120;
 
 const ALERT_STYLE: Record<Alert["kind"], { bg: string; Icon: LucideIcon }> = {
   narrative: { bg: "#b388ff", Icon: Layers },
@@ -136,11 +137,12 @@ export default async function Home() {
         </div>
         <div className="text-right text-xs opacity-80 flex flex-col items-end gap-1.5">
           <ThemeToggle />
-          <div>Updated {new Date(d.updatedAt).toUTCString().slice(17, 22)} UTC · refreshes every 5 min</div>
+          <div>Updated {new Date(d.updatedAt).toUTCString().slice(17, 22)} UTC · refreshes every 2 min</div>
           <Attribution />
         </div>
       </header>
 
+      <AutoRefresh seconds={120} />
       <ViewTabs eco={<EcosystemView eco={eco} />}>
       {/* Narrative of the day + market tiles */}
       <div className="grid grid-cols-1 gap-5 xl:grid-cols-12">

@@ -50,7 +50,7 @@ const tag = (block: string, name: string) => {
 
 async function fetchFeed(source: string, url: string) {
   try {
-    const res = await fetch(url, { headers: { "user-agent": "Mozilla/5.0 (SolWiredDaily RSS reader)" }, next: { revalidate: 300 } });
+    const res = await fetch(url, { headers: { "user-agent": "Mozilla/5.0 (SolWiredDaily RSS reader)" }, next: { revalidate: 120 } });
     if (!res.ok) return [];
     const xml = await res.text();
     return xml
@@ -150,7 +150,7 @@ export async function getNewsPosts(items: NewsItem[]): Promise<NewsPost[]> {
   const found = await Promise.all(
     picked.map(async (it) => {
       try {
-        const res = await fetch(it.url, { headers: { "user-agent": "Mozilla/5.0 (SolWiredDaily reader)" }, next: { revalidate: 900 } });
+        const res = await fetch(it.url, { headers: { "user-agent": "Mozilla/5.0 (SolWiredDaily reader)" }, next: { revalidate: 600 } });
         if (!res.ok) return [];
         const html = await res.text();
         const seen = new Set<string>();

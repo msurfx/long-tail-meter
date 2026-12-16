@@ -2,9 +2,10 @@ import { Suspense } from "react";
 import { Tweet } from "react-tweet";
 import type { NewsPost } from "@/lib/types";
 import { ArrowUpRight, Newspaper } from "lucide-react";
+import VoicePicker from "./VoicePicker";
 
-// Accounts that move meme narratives. X's profile timeline embed no longer shows posts to logged-out
-// visitors, so these link out to each account's live posts instead.
+// Accounts that move meme narratives. Tapping one opens their posts inside the site: posts of theirs that
+// today's news cites (always shown), plus X's official timeline embed (shown when the visitor is signed in to X).
 const ACCOUNTS = [
   { handle: "blknoiz06", name: "Ansem" },
   { handle: "MustStopMurad", name: "Murad" },
@@ -53,22 +54,23 @@ export default function XVoices({ posts }: { posts: NewsPost[] }) {
           ))}
         </div>
       )}
-      <div>
-        <div className="text-[11px] text-white/50 mb-1.5">Live posts from the voices that move memes</div>
-        <div className="flex flex-wrap gap-1.5">
-          {ACCOUNTS.map((a) => (
-            <a
-              key={a.handle}
-              href={`https://x.com/${a.handle}`}
-              target="_blank"
-              rel="noreferrer"
-              className="inline-flex items-center gap-1 rounded-md border border-white/15 px-2 py-0.5 text-xs font-semibold text-white/80 hover:bg-white/10"
-            >
-              {a.name} <ArrowUpRight className="w-3 h-3 opacity-60" />
-            </a>
-          ))}
-        </div>
-      </div>
+      <VoicePicker
+        accounts={ACCOUNTS.map((a) => ({ ...a, cited: posts.filter((p) => p.handle.toLowerCase() === a.handle.toLowerCase()).length }))}
+        cited={Object.fromEntries(
+          ACCOUNTS.map((a) => [
+            a.handle,
+            posts
+              .filter((p) => p.handle.toLowerCase() === a.handle.toLowerCase())
+              .map((p) => (
+                <div key={p.id} className="xpost">
+                  <Suspense fallback={<PostFallback p={p} />}>
+                    <Tweet id={p.id} fallback={<PostFallback p={p} />} components={{ TweetNotFound: () => <PostFallback p={p} /> }} />
+                  </Suspense>
+                </div>
+              )),
+          ]),
+        )}
+      />
     </div>
   );
 }
