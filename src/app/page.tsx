@@ -16,6 +16,7 @@ import LiveMovers from "@/components/LiveMovers";
 import ViewTabs from "@/components/ViewTabs";
 import EcosystemView from "@/components/Ecosystem";
 import TrackRecord from "@/components/TrackRecord";
+import TopGainers from "@/components/TopGainers";
 import { getEcosystem } from "@/lib/ecosystem";
 import { getTrackRecord } from "@/lib/trackRecord";
 import ThemeToggle from "@/components/ThemeToggle";
@@ -144,6 +145,7 @@ export default async function Home() {
 
       <AutoRefresh seconds={120} />
       <ViewTabs eco={<EcosystemView eco={eco} />}>
+        <TopGainers coins={coins} />
       {/* Narrative of the day + market tiles */}
       <div className="grid grid-cols-1 gap-5 xl:grid-cols-12">
         <Card fill="#ffd166" badge={1} className="xl:col-span-8 nod-card" data-only="news">

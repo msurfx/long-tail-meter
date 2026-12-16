@@ -340,3 +340,7 @@ html, body { overflow-x: clip; max-width: 100%; }
 }
 html.light [data-view] > .sticky { background-color: rgba(255, 255, 255, 0.85); }
 .dgen-embed > a.twitter-timeline { font-size: 12px; color: rgba(255,255,255,.5); }
+/* Top gainers lead the Markets tab; in Everything they sit after the news front page. */
+[data-view="all"] > * { order: 2; }
+[data-view="all"] > .sticky, [data-view="all"] > :nth-child(3) { order: 0; }
+[data-view="all"] > #gainers { order: 1; }
