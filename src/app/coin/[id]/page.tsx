@@ -6,7 +6,7 @@ import { relatedCoins } from "@/lib/data";
 import { usd } from "@/lib/format";
 import { ChalkBar, ChalkLines, ChalkRing } from "@/components/Chalk";
 import { LiveChange, LivePrice } from "@/components/Live";
-import { Attribution, Card, CardTitle, Change, NarrativeChips, PILLAR_COLORS, PILLAR_STROKES, TokenImg } from "@/components/ui";
+import { Attribution, Card, CardTitle, NarrativeChips, PILLAR_COLORS, PILLAR_STROKES, TokenImg } from "@/components/ui";
 
 export const revalidate = 300;
 
