@@ -9,6 +9,9 @@ const FEEDS = [
   { source: "Cointelegraph", url: "https://cointelegraph.com/rss" },
   { source: "Decrypt", url: "https://decrypt.co/feed" },
   { source: "CoinDesk", url: "https://www.coindesk.com/arc/outboundfeeds/rss/" },
+  { source: "CryptoSlate", url: "https://cryptoslate.com/feed/" },
+  { source: "Blockworks", url: "https://blockworks.co/feed" },
+  { source: "The Defiant", url: "https://thedefiant.io/api/feed" },
 ];
 
 const BULL = ["surge", "surges", "soar", "soars", "rally", "rallies", "jump", "jumps", "gain", "gains", "record", "all-time high", "ath", "pump", "pumps", "breakout", "inflow", "inflows", "approve", "approved", "approval", "launch", "launches", "partnership", "bullish", "buy", "buys", "adopt", "adoption", "rebound", "rebounds", "climb", "climbs", "spike", "spikes", "boost", "upgrade", "listing", "lists", "accumulate", "whale buys"];
@@ -19,7 +22,7 @@ const NARRATIVE_WORDS: Record<string, string[]> = {
   dog: ["dog", "doge", "shiba", "bonk", "wif"],
   cat: ["cat ", "cats", "popcat", "mew"],
   frog: ["frog", "pepe"],
-  politics: ["trump", "election", "politic", "congress", "white house", "senate", "melania"],
+  politics: ["trump", "election", "politic", "congress", "white house", "senate", "melania", "maga", "president", "tariff", "sec chair", "lawmakers"],
   celebrity: ["celebrity", "kanye", "influencer"],
   pumpfun: ["pump.fun", "pumpfun", "pump fun"],
 };

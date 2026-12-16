@@ -6,6 +6,7 @@ import { ChalkColumns, ChalkLines, ChalkRing } from "@/components/Chalk";
 import CoinBoard from "@/components/CoinBoard";
 import NewsFeed, { ArticleImage } from "@/components/NewsFeed";
 import XVoices from "@/components/XVoices";
+import DgenFeed from "@/components/DgenFeed";
 import AskPanel from "@/components/AskPanel";
 import { LiveChange, LivePrice } from "@/components/Live";
 import SolanaLogo from "@/components/SolanaLogo";
@@ -85,7 +86,9 @@ export default async function Home() {
           ...d.news.items.filter((i) => i.narratives.includes(n.key)),
           ...d.news.items.filter((i) => !i.narratives.includes(n.key) && i.coinIds.some((id) => memberIds.has(id))),
         ];
-        const articles = allArticles.slice(0, 3);
+        // When no story names the narrative, show the most relevant recent Solana and meme stories instead, clearly labelled.
+        const articles = allArticles.length ? allArticles.slice(0, 3) : [...d.news.items].filter((i) => i.relevance > 0).sort((a, b) => b.relevance - a.relevance).slice(0, 3);
+        const articlesAreFallback = allArticles.length === 0;
         const gap = runnerUp?.change24h != null && n.change24h != null ? n.change24h - runnerUp.change24h : null;
         const mood = (market.globalMarketCapChange ?? 0) < 0 && (n.change24h ?? 0) > (market.globalMarketCapChange ?? 0) ? "while the wider market is red" : "with the wider market";
         const why = [
@@ -101,7 +104,7 @@ export default async function Home() {
           { label: "7d trend", value: week != null ? pct(week) : "–", note: "member coin index" },
           { label: "In the news", value: String(allArticles.length), note: press ? (press.lean > 0.15 ? "leaning bullish" : press.lean < -0.15 ? "leaning bearish" : "neutral lean") : allArticles.length ? "via its coins" : "no stories" },
         ];
-        return { n, why, metrics, leaders, articles, runnerUp };
+        return { n, why, metrics, leaders, articles, articlesAreFallback, runnerUp };
       })()
     : null;
   const newsTotal = d.news.bullish + d.news.bearish + d.news.neutral || 1;
@@ -175,7 +178,7 @@ export default async function Home() {
               </div>
               <div className="lg:col-span-2 flex flex-col gap-2">
                 <div className="text-[11px] uppercase tracking-wider text-white/50 flex items-center gap-1.5"><Newspaper className="w-3.5 h-3.5" /> The story behind it</div>
-                {nod.articles.length === 0 && <p className="text-xs text-white/60">No article tagged with this narrative on this refresh. The call rests on the market numbers.</p>}
+                {nod.articlesAreFallback && <p className="text-xs text-white/60">No story names {nod.n.label} on this refresh, so the call rests on the market numbers. {nod.articles.length ? "The closest Solana meme stories right now:" : ""}</p>}
                 {nod.articles.map((art) => (
                   <a key={art.url} href={art.url} target="_blank" rel="noreferrer" className="group flex gap-3 rounded-lg border border-white/10 bg-white/[0.04] p-2 hover:bg-white/10 transition">
                     <div className="w-20 h-14 rounded-md overflow-hidden shrink-0">
@@ -321,6 +324,10 @@ export default async function Home() {
               <div className="rounded-xl border border-white/10 bg-white/[0.04] p-4">
                 <div className="eyebrow flex items-center gap-1.5 mb-2"><Activity className="w-3.5 h-3.5" /> Voices on X</div>
                 <XVoices posts={d.news.posts} />
+              </div>
+              <div className="rounded-xl border border-white/10 bg-white/[0.04] p-4">
+                <div className="eyebrow flex items-center gap-1.5 mb-2"><Newspaper className="w-3.5 h-3.5" /> DGen News, live on X</div>
+                <DgenFeed />
               </div>
               <div className="rounded-xl border border-white/10 bg-white/[0.04] p-4">
                 <div className="eyebrow flex items-center gap-1.5 mb-2"><ListOrdered className="w-3.5 h-3.5" /> The takeaways</div>

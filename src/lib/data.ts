@@ -241,6 +241,8 @@ function scoreCoins(coins: Coin[], market: Market, catById: Map<string, Category
       ...(liq != null ? [{ label: "Pool liquidity", value: usd(liq), score: liqPct[i] }] : []),
       { label: o?.dexVolume24h != null ? "DEX volume 24h" : "Volume 24h", value: usd(vol), score: volPct[i] },
       { label: liq ? "Turnover (volume / liquidity)" : "Turnover (volume / market cap)", value: liq ? `${(vol / liq).toFixed(1)}×` : c.marketCap ? `${((vol / c.marketCap) * 100).toFixed(1)}%` : "–", score: turnoverPct[i] },
+      // Volume alone can't tell buying from a sell-off, so price direction counts too: -25% or worse scores 0.
+      { label: "Price trend 24h", value: pct(c.change24h), score: c.change24h != null ? clamp(50 + c.change24h * 2) : null },
       ...(buyRatio != null ? [{ label: "Buys vs sells 24h", value: `${o!.buys24h!.toLocaleString()} / ${o!.sells24h!.toLocaleString()}`, score: clamp(50 + (buyRatio - 0.5) * 250) }] : []),
     ];
 
@@ -263,7 +265,10 @@ function scoreCoins(coins: Coin[], market: Market, catById: Map<string, Category
       { key: "narrative", label: "Narrative", score: avg(narrative.map((s) => s.score)) ?? 0, signals: narrative },
     ];
     c.pillars = pillars;
-    c.meter = Math.round(0.35 * pillars[0].score + 0.4 * pillars[1].score + 0.25 * pillars[2].score);
+    const raw = 0.35 * pillars[0].score + 0.4 * pillars[1].score + 0.25 * pillars[2].score;
+    // Crash guard: a coin down more than 15% in 24h loses meter in proportion, down to half at -50% or worse.
+    const crash = c.change24h != null && c.change24h < -15 ? Math.max(0.5, 1 + c.change24h / 100) : 1;
+    c.meter = Math.round(raw * crash);
     c.driver = [...pillars].sort((a, b) => b.score - a.score)[0].key;
     c.why = explain(c, narChange, tradfiChange, stock?.symbol);
   });
@@ -273,6 +278,9 @@ function scoreCoins(coins: Coin[], market: Market, catById: Map<string, Category
 function explain(c: Coin, narChange: number | null, tradfiChange: number | null, stockSymbol?: string): string {
   const parts: string[] = [];
   const move = c.change24h != null ? `${c.symbol} is ${c.change24h >= 0 ? "up" : "down"} ${Math.abs(c.change24h).toFixed(1)}% in 24h` : `${c.symbol} is moving`;
+  if (c.change24h != null && c.change24h <= -15) {
+    return `${move}. The volume is a sell-off, not buying: ${usd(c.onchain?.dexVolume24h ?? c.volume24h)} traded while the price fell, so the meter is cut and it is left out of top picks.`;
+  }
   if (c.driver === "attention") {
     const bits = [];
     if (c.trendingRank) bits.push(`it is #${c.trendingRank} in CoinGecko trending searches`);
@@ -399,7 +407,7 @@ function buildThesis(coins: Coin[], narratives: NarrativeStat[], market: Market,
   }
 
   const earlyMoney = [...coins]
-    .filter((c) => score(c, "liquidity") - score(c, "attention") >= 30)
+    .filter((c) => score(c, "liquidity") - score(c, "attention") >= 30 && (c.change24h ?? 0) > -10)
     .sort((a, b) => score(b, "liquidity") - score(b, "attention") - (score(a, "liquidity") - score(a, "attention")))
     .slice(0, 4)
     .map((c) => c.id);
@@ -419,10 +427,12 @@ const VOICES = ["blknoiz06", "MustStopMurad", "aeyakovenko", "CryptoKaleo", "fra
 function buildPicks(d: Dashboard): Pick[] {
   const byId = new Map(d.coins.map((c) => [c.id, c]));
   const chosen: { c: Coin; call: Pick["call"] }[] = [];
-  for (const c of d.coins.slice(0, 3)) chosen.push({ c, call: c.driver === "narrative" ? "Narrative play" : "Momentum" });
+  // A pick needs the price to agree: nothing down more than 10% in 24h or 5% in the last hour.
+  const healthy = (c: Coin) => (c.change24h ?? 0) > -10 && (c.change1h ?? 0) > -5;
+  for (const c of d.coins.filter(healthy).slice(0, 3)) chosen.push({ c, call: c.driver === "narrative" ? "Narrative play" : "Momentum" });
   for (const id of d.thesis.earlyMoney) {
     const c = byId.get(id);
-    if (c && !chosen.some((x) => x.c.id === id) && chosen.length < 5) chosen.push({ c, call: "Early money" });
+    if (c && healthy(c) && !chosen.some((x) => x.c.id === id) && chosen.length < 5) chosen.push({ c, call: "Early money" });
   }
   return chosen.map(({ c, call }) => {
     const strong = c.pillars
