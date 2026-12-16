@@ -1,0 +1,55 @@
+[
+  {
+    "date": "2026-12-16",
+    "at": "2026-12-16T09:06:42.105Z",
+    "sol": 55.58,
+    "narrative": "Political",
+    "picks": [
+      {
+        "coinId": "pudgy-penguins",
+        "symbol": "PENGU",
+        "name": "Pudgy Penguins",
+        "image": "https://coin-images.coingecko.com/coins/images/52622/large/PUDGY_PENGUINS_PENGU_PFP.png?1733809110",
+        "call": "Momentum",
+        "conviction": 63,
+        "price": 0.0031197
+      },
+      {
+        "coinId": "official-trump",
+        "symbol": "TRUMP",
+        "name": "Official Trump",
+        "image": "https://coin-images.coingecko.com/coins/images/53746/large/trump.png?1737171561",
+        "call": "Momentum",
+        "conviction": 61,
+        "price": 0.821392
+      },
+      {
+        "coinId": "vine",
+        "symbol": "VINE",
+        "name": "Vine",
+        "image": "https://coin-images.coingecko.com/coins/images/53859/large/vine.jpg?1737613523",
+        "call": "Momentum",
+        "conviction": 60,
+        "price": 0.0065423
+      },
+      {
+        "coinId": "dogwifjob",
+        "symbol": "JOB",
+        "name": "DogWifJob",
+        "image": "https://coin-images.coingecko.com/coins/images/102179816/large/dogwifjob.jpg?1793164905",
+        "call": "Early money",
+        "conviction": 36,
+        "price": 0.00271605
+      },
+      {
+        "coinId": "peanut-the-squirrel",
+        "symbol": "PNUT",
+        "name": "Peanut the Squirrel",
+        "image": "https://coin-images.coingecko.com/coins/images/51301/large/Peanut_the_Squirrel.png?1734941241",
+        "call": "Early money",
+        "conviction": 58,
+        "price": 0.01015377
+      }
+    ]
+  }
+]
