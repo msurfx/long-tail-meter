@@ -19,6 +19,7 @@ import TrackRecord from "@/components/TrackRecord";
 import TopGainers from "@/components/TopGainers";
 import { getEcosystem } from "@/lib/ecosystem";
 import { getTrackRecord } from "@/lib/trackRecord";
+import { getGainers } from "@/lib/gainers";
 import ThemeToggle from "@/components/ThemeToggle";
 import {
   Activity, AlertTriangle, CalendarDays, Globe, ListOrdered, ArrowRight, ArrowUpRight, Bot, Compass, Crown, Droplets, Eye, Flame, Gauge, Layers,
@@ -54,9 +55,10 @@ export default async function Home() {
     );
   }
 
-  const [eco, record] = await Promise.all([
+  const [eco, record, gainers] = await Promise.all([
     getEcosystem(d.news.items).catch(() => ({ sectors: [], leader: null, why: "", coinsTracked: 0 })),
     getTrackRecord(new Map(coins.map((c) => [c.id, c.price])), market.sol?.price ?? null),
+    getGainers(),
   ]);
   const top = coins[0];
   const liveNarratives = narratives.filter((n) => n.coinCount > 0);
@@ -145,7 +147,7 @@ export default async function Home() {
 
       <AutoRefresh seconds={120} />
       <ViewTabs eco={<EcosystemView eco={eco} />}>
-        <TopGainers coins={coins} />
+        <TopGainers data={gainers} board={Object.fromEntries(coins.map((c) => [c.id, c.meter]))} />
       {/* Narrative of the day + market tiles */}
       <div className="grid grid-cols-1 gap-5 xl:grid-cols-12">
         <Card fill="#ffd166" badge={1} className="xl:col-span-8 nod-card" data-only="news">
