@@ -31,6 +31,8 @@ export type Coin = {
   watchlist: number | null;
   trendingRank: number | null; // rank in CoinGecko trending searches (1 = top)
   trendingPool: boolean; // in Solana onchain trending pools
+  research?: Research; // on-the-spot write-up built from the live numbers
+  breakout?: boolean; // pulled in from outside the top coins by volume because of a big move or trending
   onchain: Onchain | null;
   pillars: Pillar[];
   meter: number;
@@ -95,7 +97,7 @@ export type Thesis = {
 
 export type Pick = {
   coinId: string;
-  call: "Momentum" | "Early money" | "Narrative play";
+  call: "Momentum" | "Early money" | "Narrative play" | "Breakout";
   conviction: number; // the meter
   thesis: string;
   evidence: { label: string; value: string }[];
@@ -115,3 +117,5 @@ export type Dashboard = {
   thesis: Thesis;
   picks: Pick[];
 };
+
+export type Research = { verdict: string; tone: "good" | "watch" | "risk"; points: { label: string; text: string }[]; risks: string[] };

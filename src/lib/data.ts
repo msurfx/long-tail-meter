@@ -1,7 +1,7 @@
 import { cg, hasKey, pool } from "./coingecko";
 import { NARRATIVES, SOLANA_MEME_CATEGORY, TOKENIZED_STOCK_CATEGORY, narrativeByKey } from "./narratives";
 import { pct, usd } from "./format";
-import type { Alert, Coin, Dashboard, Market, NarrativeStat, NewsSummary, Onchain, Pick, Pillar, Signal, Thesis } from "./types";
+import type { Research, Alert, Coin, Dashboard, Market, NarrativeStat, NewsSummary, Onchain, Pick, Pillar, Signal, Thesis } from "./types";
 import { getNews } from "./news";
 
 // ---------- CoinGecko response shapes (only the fields we use) ----------
@@ -31,7 +31,11 @@ type PoolAttrs = {
 };
 
 const UNIVERSE_SIZE = 36;
-const DETAIL_SIZE = 24; // coins we fetch full detail for (mint address, sentiment, watchlist)
+const DETAIL_SIZE = 30; // coins we fetch full detail for (mint address, sentiment, watchlist)
+const BREAKOUT_SLOTS = 6; // extra coins from outside the top 36 by volume
+const BREAKOUT_MIN_MOVE = 15; // % in 24h
+const BREAKOUT_MIN_VOLUME = 250_000;
+const BREAKOUT_MIN_MCAP = 1_000_000;
 
 // ---------- helpers ----------
 const n = (v: unknown): number | null => {
@@ -68,7 +72,7 @@ function rebase(series: number[], points = 28): number[] {
 // ---------- main loader ----------
 export async function getDashboard(): Promise<Dashboard> {
   const [markets, trending, categories, globalResp, sol, stocks] = await Promise.all([
-    cg<MarketRow[]>(`/coins/markets?vs_currency=usd&category=${SOLANA_MEME_CATEGORY}&order=volume_desc&per_page=${UNIVERSE_SIZE}&page=1&sparkline=true&price_change_percentage=1h,24h,7d`),
+    cg<MarketRow[]>(`/coins/markets?vs_currency=usd&category=${SOLANA_MEME_CATEGORY}&order=volume_desc&per_page=250&page=1&sparkline=true&price_change_percentage=1h,24h,7d`),
     cg<Trending>(`/search/trending`),
     cg<CategoryRow[]>(`/coins/categories`, 600),
     cg<GlobalResp>(`/global`),
@@ -76,7 +80,20 @@ export async function getDashboard(): Promise<Dashboard> {
     cg<MarketRow[]>(`/coins/markets?vs_currency=usd&category=${TOKENIZED_STOCK_CATEGORY}&order=market_cap_desc&per_page=20&page=1`, 600),
   ]);
 
-  const rows = (markets ?? []).filter((m) => m && m.id);
+  const all = (markets ?? []).filter((m) => m && m.id);
+  // Universe: the most traded Solana memes, plus breakouts from further down the list, so a small cap
+  // pumping on real volume (or trending on CoinGecko) is scored too, not just the volume leaders.
+  const trendingIds = new Set((trending?.coins ?? []).map((t) => t.item.id));
+  const core = all.slice(0, UNIVERSE_SIZE);
+  const coreIds = new Set(core.map((r) => r.id));
+  const breakouts = all
+    .filter((r) => !coreIds.has(r.id) && (r.total_volume ?? 0) >= BREAKOUT_MIN_VOLUME && (r.market_cap ?? 0) >= BREAKOUT_MIN_MCAP)
+    .filter((r) => (r.price_change_percentage_24h_in_currency ?? 0) >= BREAKOUT_MIN_MOVE || trendingIds.has(r.id))
+    .sort((a, b) => (b.price_change_percentage_24h_in_currency ?? 0) - (a.price_change_percentage_24h_in_currency ?? 0))
+    .slice(0, BREAKOUT_SLOTS);
+  // Breakouts go first in detail and onchain lookups (those are capped), then the volume leaders.
+  const rows = [...breakouts, ...core];
+  const breakoutIds = new Set(breakouts.map((r) => r.id));
 
   // Narrative membership: one call per narrative category, intersected with our universe.
   const universeIds = new Set(rows.map((r) => r.id));
@@ -166,6 +183,7 @@ export async function getDashboard(): Promise<Dashboard> {
       sentimentUp: votes > 0 ? d?.sentiment_votes_up_percentage ?? null : null,
       watchlist: d?.watchlist_portfolio_users ?? null,
       trendingRank: trendRank.get(r.id) ?? null,
+      breakout: breakoutIds.has(r.id),
       trendingPool: mint ? trendingPoolMints.has(mint) : false,
       onchain: mint ? onchainByMint.get(mint) ?? null : null,
       pillars: [], meter: 0, driver: "liquidity", why: "",
@@ -194,6 +212,7 @@ export async function getDashboard(): Promise<Dashboard> {
 
   coins.sort((a, b) => b.meter - a.meter);
   const news = await getNews(coins);
+  for (const c of coins) c.research = research(c, news);
   const out: Dashboard = {
     updatedAt: new Date().toISOString(),
     hasKey,
@@ -430,6 +449,17 @@ function buildPicks(d: Dashboard): Pick[] {
   // A pick needs the price to agree: nothing down more than 10% in 24h or 5% in the last hour.
   const healthy = (c: Coin) => (c.change24h ?? 0) > -10 && (c.change1h ?? 0) > -5;
   for (const c of d.coins.filter(healthy).slice(0, 3)) chosen.push({ c, call: c.driver === "narrative" ? "Narrative play" : "Momentum" });
+  // One breakout slot: the biggest 24h mover (+15% or more) whose move has real trading behind it:
+  // volume at least 15% of market cap, not collapsing in the last hour, and not sell-heavy onchain.
+  const backed = (c: Coin) => {
+    const o = c.onchain;
+    const buyShare = o?.buys24h != null && o?.sells24h != null && o.buys24h + o.sells24h > 0 ? o.buys24h / (o.buys24h + o.sells24h) : null;
+    return c.marketCap > 0 && c.volume24h / c.marketCap >= 0.15 && (buyShare == null || buyShare >= 0.45);
+  };
+  const breakout = [...d.coins]
+    .filter((c) => (c.change24h ?? 0) >= BREAKOUT_MIN_MOVE && (c.change1h ?? 0) > -10 && backed(c) && !chosen.some((x) => x.c.id === c.id))
+    .sort((a, b) => (b.change24h ?? 0) - (a.change24h ?? 0))[0];
+  if (breakout) chosen.push({ c: breakout, call: "Breakout" });
   for (const id of d.thesis.earlyMoney) {
     const c = byId.get(id);
     if (c && healthy(c) && !chosen.some((x) => x.c.id === id) && chosen.length < 5) chosen.push({ c, call: "Early money" });
@@ -451,11 +481,60 @@ function buildPicks(d: Dashboard): Pick[] {
       coinId: c.id,
       call,
       conviction: c.meter,
-      thesis: c.why,
+      thesis: call === "Breakout" && c.research ? `${c.research.verdict} ${c.research.points.slice(0, 2).map((p) => p.text).join(" ")}` : c.why,
       evidence: strong.length ? strong : c.pillars.map((p) => ({ label: p.label, value: `${Math.round(p.score)}/100` })),
       headlines,
       xSearch: `https://x.com/search?q=${tag}&f=live`,
       xVoices: `https://x.com/search?q=${voices}&f=live`,
     };
   });
+}
+
+// ---------- on-the-spot research ----------
+/** A short research note on any coin, written from the live numbers: the move, the money, the attention, the news, the risks. */
+function research(c: Coin, news: NewsSummary): Research {
+  const o = c.onchain;
+  const turnover = c.marketCap ? c.volume24h / c.marketCap : null;
+  const buys = o?.buys24h ?? null, sells = o?.sells24h ?? null;
+  const buyShare = buys != null && sells != null && buys + sells > 0 ? buys / (buys + sells) : null;
+  const poolAgeDays = o?.poolCreatedAt ? (Date.now() - Date.parse(o.poolCreatedAt)) / 86_400_000 : null;
+  const stories = news.items.filter((n) => n.coinIds.includes(c.id));
+  const points: Research["points"] = [];
+  const risks: string[] = [];
+
+  const h1 = c.change1h;
+  points.push({
+    label: "The move",
+    text: `${c.symbol} is ${pct(c.change24h)} in 24h and ${pct(c.change7d)} over 7 days${h1 != null ? `; the last hour is ${pct(h1)}${h1 <= -3 ? ", so it is cooling off" : h1 >= 3 ? ", so it is still running" : ""}` : ""}.`,
+  });
+  const money = [`${usd(c.volume24h)} traded in 24h on a ${usd(c.marketCap)} market cap`];
+  if (turnover != null) money.push(`${(turnover * 100).toFixed(0)}% turnover${turnover >= 0.5 ? ", very heavy for its size" : turnover >= 0.15 ? ", active trading" : ", light trading"}`);
+  if (o?.liquidityUsd != null) money.push(`${usd(o.liquidityUsd)} of pool liquidity`);
+  if (buyShare != null) money.push(`${buys!.toLocaleString()} buys vs ${sells!.toLocaleString()} sells${o?.buyers24h ? ` from ${o.buyers24h.toLocaleString()} buyers` : ""}`);
+  points.push({ label: "The money", text: money.join(", ") + "." });
+  const att: string[] = [];
+  if (c.trendingRank) att.push(`#${c.trendingRank} in CoinGecko trending searches`);
+  if (c.trendingPool) att.push("its pool is trending on Solana DEXs");
+  if (c.watchlist) att.push(`${c.watchlist.toLocaleString()} CoinGecko watchlists`);
+  if (c.sentimentUp != null) att.push(`${Math.round(c.sentimentUp)}% bullish votes`);
+  points.push({ label: "The attention", text: att.length ? `${att.join(", ")}.` : "No CoinGecko attention signal yet (not trending, few watchlists): the move is ahead of the wider crowd, or it is a small group trading it. Check who is posting it on X." });
+  if (c.narratives.length) points.push({ label: "The narrative", text: `Part of ${c.narratives.map((k) => narrativeByKey[k].label).join(" and ")}, ${c.pillars.find((p) => p.key === "narrative")!.score >= 55 ? "which has tailwind today" : "which is not leading today"}.` });
+  points.push({ label: "In the news", text: stories.length ? `${stories.length} recent ${stories.length === 1 ? "story" : "stories"}, latest: "${stories[0].title}" (${stories[0].source}).` : "No news story names it yet, so this is a market-led move." });
+
+  if (c.marketCap && c.marketCap < 5e6) risks.push(`Small cap (${usd(c.marketCap)}): a few wallets can move it hard both ways.`);
+  if (o?.liquidityUsd != null && o.liquidityUsd < 250e3) risks.push(`Thin liquidity (${usd(o.liquidityUsd)}): big orders will slip.`);
+  if (poolAgeDays != null && poolAgeDays < 7) risks.push(`Main pool is only ${Math.max(1, Math.round(poolAgeDays))} day${poolAgeDays < 1.5 ? "" : "s"} old.`);
+  if (buyShare != null && buyShare < 0.45) risks.push("More sells than buys onchain: holders are taking profit.");
+  if (h1 != null && h1 <= -5) risks.push(`Pulling back ${pct(h1)} in the last hour.`);
+  if ((c.change24h ?? 0) >= 30 && !att.length) risks.push("Big move with no broad attention yet: early, or easy to reverse.");
+
+  const strong = (turnover ?? 0) >= 0.15 && (buyShare == null || buyShare >= 0.5) && (h1 ?? 0) > -5;
+  const tone: Research["tone"] = (c.change24h ?? 0) <= -15 ? "risk" : strong && risks.length <= 1 ? "good" : risks.length >= 3 ? "risk" : "watch";
+  const verdict =
+    (c.change24h ?? 0) <= -15 ? `${c.symbol} is in a sell-off.`
+    : (c.change24h ?? 0) >= 15 && tone === "good" ? `${c.symbol} is breaking out with real trading behind it.`
+    : (c.change24h ?? 0) >= 15 ? `${c.symbol} is breaking out, but it is early and risky.`
+    : tone === "good" ? `${c.symbol} has steady money flow behind it.`
+    : `${c.symbol} is one to watch, not chase.`;
+  return { verdict, tone, points, risks };
 }

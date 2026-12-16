@@ -91,6 +91,33 @@ export default async function CoinPage({ params }: { params: Promise<{ id: strin
         <p className="text-xs mt-4 opacity-70">Built only from the live numbers below. Not financial advice.</p>
       </Card>
 
+      {/* On-the-spot research */}
+      {coin.research && (
+        <Card fill={coin.research.tone === "good" ? "#14f195" : coin.research.tone === "risk" ? "#ff5c8a" : "#ffd166"}>
+          <div className="eyebrow">On-the-spot research</div>
+          <p className="font-chalk text-xl mt-2">{coin.research.verdict}</p>
+          <dl className="mt-3 grid gap-3 md:grid-cols-2">
+            {coin.research.points.map((pt) => (
+              <div key={pt.label} className="rounded-xl border border-white/10 bg-white/5 p-3">
+                <dt className="text-[11px] uppercase tracking-wider text-white/50">{pt.label}</dt>
+                <dd className="text-sm text-white/85 mt-1">{pt.text}</dd>
+              </div>
+            ))}
+          </dl>
+          {coin.research.risks.length > 0 && (
+            <div className="mt-3">
+              <div className="text-[11px] uppercase tracking-wider text-[#ff5c8a]">Risks</div>
+              <ul className="mt-1 list-disc pl-5 text-sm text-white/80">{coin.research.risks.map((r) => <li key={r}>{r}</li>)}</ul>
+            </div>
+          )}
+          <div className="mt-3 flex flex-wrap gap-3 text-xs">
+            <a className="text-[#14f195] hover:underline" target="_blank" rel="noreferrer" href={`https://x.com/search?q=${encodeURIComponent("$" + coin.symbol)}&f=live`}>Who is posting ${coin.symbol} on X</a>
+            <a className="text-[#14f195] hover:underline" target="_blank" rel="noreferrer" href={`https://www.coingecko.com/en/coins/${coin.id}`}>CoinGecko page</a>
+          </div>
+          <p className="text-[11px] mt-3 opacity-60">Written on the spot from live CoinGecko market, onchain and news data each refresh. Not financial advice.</p>
+        </Card>
+      )}
+
       {/* Pillars */}
       <div className="grid gap-6 md:grid-cols-3 pt-3">
         {coin.pillars.map((p, i) => (

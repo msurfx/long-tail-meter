@@ -1,7 +1,7 @@
 import type { Coin, Pick } from "@/lib/types";
 import { TokenImg } from "./ui";
 import { LivePrice, LiveChange } from "./Live";
-import { ArrowUpRight, BadgeCheck, Flame, Newspaper, Rocket, Sparkles, Users } from "lucide-react";
+import { ArrowUpRight, BadgeCheck, Flame, Newspaper, Rocket, Sparkles, Users, Zap } from "lucide-react";
 
 function XLogo({ className }: { className?: string }) {
   return (
@@ -15,6 +15,7 @@ const CALL = {
   Momentum: { color: "#14f195", Icon: Rocket },
   "Early money": { color: "#00c2ff", Icon: Sparkles },
   "Narrative play": { color: "#b388ff", Icon: Flame },
+  Breakout: { color: "#ffd166", Icon: Zap },
 } as const;
 
 export default function TopPicks({ picks, coins }: { picks: Pick[]; coins: Coin[] }) {
