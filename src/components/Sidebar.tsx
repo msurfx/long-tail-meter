@@ -18,9 +18,9 @@ export default function Sidebar() {
     <aside className="hidden lg:flex w-60 shrink-0 flex-col gap-6 border-r border-white/10 bg-[#14163a]/60 backdrop-blur px-4 py-6 sticky top-0 h-screen">
       <Link href="/" className="flex items-center gap-3">
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src="/logo.svg" alt="MemeWire Daily" width={36} height={36} className="rounded-[9px]" />
+        <img src="/logo.svg" alt="SolWired Daily" width={36} height={36} className="rounded-[9px]" />
         <div>
-          <div className="font-chalk text-xl leading-none">MemeWire</div>
+          <div className="font-chalk text-xl leading-none">SolWired</div>
           <div className="font-chalk text-xl leading-none sol-text">Daily</div>
         </div>
       </Link>

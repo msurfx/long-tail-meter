@@ -1,0 +1,39 @@
+name: Track record snapshot
+
+# Once a day, save the top picks and their prices to track-record.json on the `data` branch.
+# The site reads that file to show how past calls performed. Free on a public repo.
+on:
+  schedule:
+    - cron: "5 8 * * *" # 08:05 UTC daily
+  workflow_dispatch: {}
+
+permissions:
+  contents: write
+
+jobs:
+  snapshot:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: data
+          path: data
+      - uses: actions/checkout@v4
+        with:
+          path: app
+          sparse-checkout: scripts
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Append today's picks
+        env:
+          SITE_URL: ${{ vars.SITE_URL }}
+        run: node app/scripts/append-snapshot.mjs data/track-record.json
+      - name: Commit
+        working-directory: data
+        run: |
+          git config user.name "track-record-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add track-record.json
+          git diff --cached --quiet || git commit -m "Track record $(date -u +%F)"
+          git push

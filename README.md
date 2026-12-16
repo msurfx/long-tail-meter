@@ -1,8 +1,8 @@
-# MemeWire Daily
+# SolWired Daily
 
 **Live app:** https://memewiredaily.vercel.app/
 
-**Live, deeper intel on Solana memes.** MemeWire Daily scores every Solana meme coin from 0 to 100 on three pillars, explains in one sentence why it is moving, and suggests related coins riding the same narrative.
+**Live, deeper intel on Solana memes.** SolWired Daily scores every Solana meme coin from 0 to 100 on three pillars, explains in one sentence why it is moving, and suggests related coins riding the same narrative.
 
 Built for the Solana Long Tail hackathon, track: Analytics, Data & Media with CoinGecko data. All of the app was built from 14 December 2026.
 
@@ -93,3 +93,11 @@ Next.js 15 (App Router, TypeScript), Tailwind CSS 4, rough.js for the animated S
 - Scores rank coins against each other on the current board. They are a pattern read, not financial advice.
 
 Data by [CoinGecko](https://www.coingecko.com/en/api).
+
+## Sol Ecosystem tab
+
+The same narrative-of-the-day method runs across Solana sectors beyond memes: RWA, DePIN, AI, DeFi, liquid staking, gaming and payments. Each sector is a CoinGecko category, limited to coins in CoinGecko's Solana Ecosystem list (stablecoins and treasury tokens left out). The sector of the day is a 40/40/20 blend of its market-cap weighted 24h move, its share of sector volume and its news mentions. Inside each sector, coins get a 0–100 leader score (40% liquidity, 35% momentum, 25% size) and a role (Momentum, Inflow, Hype risk, Heavyweight, Steady), which feed a one-paragraph conclusion.
+
+## Top picks track record
+
+`.github/workflows/track-record.yml` runs daily at 08:05 UTC. It calls `/api/snapshot` and appends that day's picks, with prices, to `track-record.json` on the `data` branch. The Markets tab prices every saved call against now and against SOL. Set the repo variable `SITE_URL` if the site moves off the default domain.

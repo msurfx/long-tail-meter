@@ -12,6 +12,10 @@ import SolanaLogo from "@/components/SolanaLogo";
 import TopPicks from "@/components/TopPicks";
 import LiveMovers from "@/components/LiveMovers";
 import ViewTabs from "@/components/ViewTabs";
+import EcosystemView from "@/components/Ecosystem";
+import TrackRecord from "@/components/TrackRecord";
+import { getEcosystem } from "@/lib/ecosystem";
+import { getTrackRecord } from "@/lib/trackRecord";
 import ThemeToggle from "@/components/ThemeToggle";
 import {
   Activity, AlertTriangle, CalendarDays, Globe, ListOrdered, ArrowRight, ArrowUpRight, Bot, Compass, Crown, Droplets, Eye, Flame, Gauge, Layers,
@@ -47,6 +51,10 @@ export default async function Home() {
     );
   }
 
+  const [eco, record] = await Promise.all([
+    getEcosystem(d.news.items).catch(() => ({ sectors: [], leader: null, why: "", coinsTracked: 0 })),
+    getTrackRecord(new Map(coins.map((c) => [c.id, c.price])), market.sol?.price ?? null),
+  ]);
   const top = coins[0];
   const liveNarratives = narratives.filter((n) => n.coinCount > 0);
   const hotNarrative = [...liveNarratives].filter((n) => n.change24h != null).sort((a, b) => (b.change24h ?? 0) - (a.change24h ?? 0))[0];
@@ -107,7 +115,7 @@ export default async function Home() {
           <div className="flex items-center gap-3 lg:hidden mb-2">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src="/logo.svg" alt="" width={30} height={30} className="rounded-lg" />
-            <span className="font-chalk text-xl">MemeWire Daily</span>
+            <span className="font-chalk text-xl">SolWired Daily</span>
           </div>
           <div className="eyebrow mb-2 flex flex-wrap items-center gap-2">
             <span className="live-dot" />
@@ -130,7 +138,7 @@ export default async function Home() {
         </div>
       </header>
 
-      <ViewTabs>
+      <ViewTabs eco={<EcosystemView eco={eco} />}>
       {/* Narrative of the day + market tiles */}
       <div className="grid grid-cols-1 gap-5 xl:grid-cols-12">
         <Card fill="#ffd166" badge={1} className="xl:col-span-8 nod-card" data-only="news">
@@ -342,6 +350,8 @@ export default async function Home() {
           <TopPicks picks={d.picks} coins={coins} />
         </Card>
 
+      <TrackRecord record={record} />
+
       {/* Thesis + AI */}
       <div className="grid grid-cols-1 gap-6 xl:grid-cols-12">
         <Card className="xl:col-span-12" fill="#b388ff" id="thesis">
@@ -472,9 +482,9 @@ export default async function Home() {
 
       {/* Why traders use it */}
       <Card fill="#9945ff" data-only="all">
-        <div className="eyebrow flex items-center gap-1.5"><Target className="w-3.5 h-3.5" /> Why MemeWire Daily</div>
+        <div className="eyebrow flex items-center gap-1.5"><Target className="w-3.5 h-3.5" /> Why SolWired Daily</div>
         <p className="opacity-75 mt-2 max-w-2xl">
-            Meme coins move on narratives, and by the time a pump reaches your timeline you are often the exit liquidity. MemeWire Daily puts attention, real money flow and the wider story on one screen, so you can tell hype from real flow in seconds.
+            Meme coins move on narratives, and by the time a pump reaches your timeline you are often the exit liquidity. SolWired Daily puts attention, real money flow and the wider story on one screen, so you can tell hype from real flow in seconds.
           </p>
           <div className="mt-4 grid sm:grid-cols-3 gap-3 max-w-3xl text-xs">
             {[
