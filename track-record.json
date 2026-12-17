@@ -51,5 +51,58 @@
         "price": 0.01015377
       }
     ]
+  },
+  {
+    "date": "2026-12-17",
+    "at": "2026-12-17T08:57:58.080Z",
+    "sol": 56.25,
+    "narrative": "Pump.fun",
+    "picks": [
+      {
+        "coinId": "fartcoin",
+        "symbol": "FARTCOIN",
+        "name": "Fartcoin",
+        "image": "https://coin-images.coingecko.com/coins/images/50891/large/fart.jpg?1729503972",
+        "call": "Momentum",
+        "conviction": 63,
+        "price": 0.067538
+      },
+      {
+        "coinId": "peanut-the-squirrel",
+        "symbol": "PNUT",
+        "name": "Peanut the Squirrel",
+        "image": "https://coin-images.coingecko.com/coins/images/51301/large/Peanut_the_Squirrel.png?1734941241",
+        "call": "Momentum",
+        "conviction": 59,
+        "price": 0.01025762
+      },
+      {
+        "coinId": "official-trump",
+        "symbol": "TRUMP",
+        "name": "Official Trump",
+        "image": "https://coin-images.coingecko.com/coins/images/53746/large/trump.png?1737171561",
+        "call": "Momentum",
+        "conviction": 52,
+        "price": 0.829061
+      },
+      {
+        "coinId": "teh-epik-duck",
+        "symbol": "EPIK",
+        "name": "TEH EPIK DUCK",
+        "image": "https://coin-images.coingecko.com/coins/images/36823/large/EpikDuck-PFP.JPG?1736975507",
+        "call": "Breakout",
+        "conviction": 38,
+        "price": 0.00350802
+      },
+      {
+        "coinId": "cyberleek",
+        "symbol": "CYBERLEEK",
+        "name": "CyberLeek",
+        "image": "https://coin-images.coingecko.com/coins/images/102175616/large/u5p8iho92d1t5f8m2k95da1j3yer.?1787116786",
+        "call": "Early money",
+        "conviction": 40,
+        "price": 0.00063361
+      }
+    ]
   }
 ]
