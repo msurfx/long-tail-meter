@@ -1,3 +1,4 @@
+import { unstable_cache } from "next/cache";
 // Thin server-side CoinGecko client. The API key never reaches the browser.
 // Supports a free Demo key (api.coingecko.com) or a paid Pro key (pro-api.coingecko.com).
 // Without any key, the keyless public API still serves the core endpoints, but
@@ -62,3 +63,25 @@ export async function pool<T, R>(items: T[], limit: number, fn: (t: T) => Promis
   await Promise.all(workers);
   return out;
 }
+
+/**
+ * Ids of coins whose primary chain is Solana (first platform in CoinGecko's coin list). CoinGecko's
+ * "Solana Ecosystem" category also holds bridged coins from other chains (CAKE, FRAX, LINK...), so this
+ * keeps those out. The full list is ~4MB, too big for the fetch cache, so only the small id set is cached.
+ */
+const SOLANA_NATIVE_EXTRA = ["render-token"]; // moved its home to Solana; CoinGecko still lists Ethereum first
+export const getSolanaNativeIds = unstable_cache(
+  async (): Promise<string[] | null> => {
+    try {
+      const res = await fetch(`${BASE}/coins/list?include_platform=true`, { headers: headers(), cache: "no-store" });
+      if (!res.ok) return null;
+      const list = (await res.json()) as { id: string; platforms?: Record<string, string | null> }[];
+      const ids = list.filter((c) => Object.entries(c.platforms ?? {}).find(([, v]) => v)?.[0] === "solana").map((c) => c.id);
+      return ids.length ? [...ids, ...SOLANA_NATIVE_EXTRA] : null;
+    } catch {
+      return null;
+    }
+  },
+  ["solana-native-ids-v1"],
+  { revalidate: 43200 },
+);

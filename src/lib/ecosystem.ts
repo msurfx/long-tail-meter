@@ -2,7 +2,7 @@
 // Each sector is a CoinGecko category, intersected with CoinGecko's Solana Ecosystem list,
 // so only coins that live on Solana count. Free endpoints only; cached for 30 minutes.
 
-import { cg } from "./coingecko";
+import { cg, getSolanaNativeIds } from "./coingecko";
 import { pct, usd } from "./format";
 import type { NewsItem } from "./types";
 
@@ -68,10 +68,13 @@ export async function getEcosystem(news: NewsItem[]): Promise<Ecosystem> {
     ...SECTORS.map((s) => cg<{ id: string }[]>(`/coins/markets?vs_currency=usd&category=${s.categoryId}&order=market_cap_desc&per_page=250&page=1`, 1800)),
   ]);
 
+  const nativeIds = await getSolanaNativeIds();
+  const native = nativeIds ? new Set(nativeIds) : null;
   const memeIds = new Set([...(memes ?? []), ...(aiMemes ?? [])].map((r) => r.id));
   const solana = new Map<string, Row>();
   for (const r of [...(solanaPage1 ?? []), ...(solanaPage2 ?? [])]) {
     if (!r?.id || !r.market_cap || STABLE.test(r.symbol) || memeIds.has(r.id)) continue;
+    if (native && !native.has(r.id)) continue; // bridged coins from other chains (CAKE, FRAX, LINK...) stay out
     // Skip yield-bearing dollar and treasury tokens (USDY, BUIDL, OUSG...): they barely move and would swamp the weighted move.
     const d24 = Math.abs(r.price_change_percentage_24h_in_currency ?? 0), d7 = Math.abs(r.price_change_percentage_7d_in_currency ?? 0);
     if (d24 < 0.3 && d7 < 1) continue;
