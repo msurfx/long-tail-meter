@@ -104,5 +104,58 @@
         "price": 0.00063361
       }
     ]
+  },
+  {
+    "date": "2026-12-18",
+    "at": "2026-12-18T14:53:32.470Z",
+    "sol": 56.04,
+    "narrative": "AI memes",
+    "picks": [
+      {
+        "coinId": "bonk",
+        "symbol": "BONK",
+        "name": "Bonk",
+        "image": "https://coin-images.coingecko.com/coins/images/28600/large/bonk.jpg?1696527587",
+        "call": "Momentum",
+        "conviction": 55,
+        "price": 0.00000193
+      },
+      {
+        "coinId": "useless-3",
+        "symbol": "USELESS",
+        "name": "Useless Coin",
+        "image": "https://coin-images.coingecko.com/coins/images/55684/large/coingeckoupdate.png?1755203747",
+        "call": "Momentum",
+        "conviction": 55,
+        "price": 0.091747
+      },
+      {
+        "coinId": "pudgy-penguins",
+        "symbol": "PENGU",
+        "name": "Pudgy Penguins",
+        "image": "https://coin-images.coingecko.com/coins/images/52622/large/PUDGY_PENGUINS_PENGU_PFP.png?1733809110",
+        "call": "Momentum",
+        "conviction": 50,
+        "price": 0.00328039
+      },
+      {
+        "coinId": "dogwifjob",
+        "symbol": "JOB",
+        "name": "DogWifJob",
+        "image": "https://coin-images.coingecko.com/coins/images/102179816/large/dogwifjob.jpg?1793164905",
+        "call": "Breakout",
+        "conviction": 48,
+        "price": 0.00239223
+      },
+      {
+        "coinId": "thetrumptoken",
+        "symbol": "GREAT",
+        "name": "TheTrumpToken",
+        "image": "https://coin-images.coingecko.com/coins/images/51333/large/GREAT.png?1730797570",
+        "call": "Early money",
+        "conviction": 33,
+        "price": 16.81
+      }
+    ]
   }
 ]
