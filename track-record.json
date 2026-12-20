@@ -157,5 +157,58 @@
         "price": 16.81
       }
     ]
+  },
+  {
+    "date": "2026-12-19",
+    "at": "2026-12-19T14:00:37.871Z",
+    "sol": 60.3,
+    "narrative": "Political",
+    "picks": [
+      {
+        "coinId": "useless-3",
+        "symbol": "USELESS",
+        "name": "Useless Coin",
+        "image": "https://coin-images.coingecko.com/coins/images/55684/large/coingeckoupdate.png?1755203747",
+        "call": "Momentum",
+        "conviction": 63,
+        "price": 0.101127
+      },
+      {
+        "coinId": "bonk",
+        "symbol": "BONK",
+        "name": "Bonk",
+        "image": "https://coin-images.coingecko.com/coins/images/28600/large/bonk.jpg?1696527587",
+        "call": "Narrative play",
+        "conviction": 60,
+        "price": 0.00000204
+      },
+      {
+        "coinId": "the-black-bull",
+        "symbol": "ANSEM",
+        "name": "The Black Bull",
+        "image": "https://coin-images.coingecko.com/coins/images/102174035/large/IMG_9497.jpeg?1782005339",
+        "call": "Momentum",
+        "conviction": 57,
+        "price": 0.01885403
+      },
+      {
+        "coinId": "moonbirds",
+        "symbol": "BIRB",
+        "name": "Moonbirds",
+        "image": "https://coin-images.coingecko.com/coins/images/69732/large/birb-logo.jpg?1759413928",
+        "call": "Breakout",
+        "conviction": 47,
+        "price": 0.087756
+      },
+      {
+        "coinId": "cyberleek",
+        "symbol": "CYBERLEEK",
+        "name": "CyberLeek",
+        "image": "https://coin-images.coingecko.com/coins/images/102175616/large/u5p8iho92d1t5f8m2k95da1j3yer.?1787116786",
+        "call": "Early money",
+        "conviction": 50,
+        "price": 0.00068847
+      }
+    ]
   }
 ]
