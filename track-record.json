@@ -210,5 +210,58 @@
         "price": 0.00068847
       }
     ]
+  },
+  {
+    "date": "2026-12-20",
+    "at": "2026-12-20T14:21:25.351Z",
+    "sol": 60.35,
+    "narrative": "Dogs",
+    "picks": [
+      {
+        "coinId": "useless-3",
+        "symbol": "USELESS",
+        "name": "Useless Coin",
+        "image": "https://coin-images.coingecko.com/coins/images/55684/large/coingeckoupdate.png?1755203747",
+        "call": "Momentum",
+        "conviction": 59,
+        "price": 0.133624
+      },
+      {
+        "coinId": "fartcoin",
+        "symbol": "FARTCOIN",
+        "name": "Fartcoin",
+        "image": "https://coin-images.coingecko.com/coins/images/50891/large/fart.jpg?1729503972",
+        "call": "Momentum",
+        "conviction": 49,
+        "price": 0.067329
+      },
+      {
+        "coinId": "bonk",
+        "symbol": "BONK",
+        "name": "Bonk",
+        "image": "https://coin-images.coingecko.com/coins/images/28600/large/bonk.jpg?1696527587",
+        "call": "Momentum",
+        "conviction": 47,
+        "price": 0.00000203
+      },
+      {
+        "coinId": "op_cat",
+        "symbol": "OPCAT",
+        "name": "OP_CAT",
+        "image": "https://coin-images.coingecko.com/coins/images/102180588/large/43ozp0v8acw3ydaaxbn1kufqpxks.?1796780521",
+        "call": "Breakout",
+        "conviction": 43,
+        "price": 0.00110267
+      },
+      {
+        "coinId": "jotchua",
+        "symbol": "JOTCHUA",
+        "name": "Jotchua",
+        "image": "https://coin-images.coingecko.com/coins/images/102173683/large/jnbudk9jp2bjbfk0w6lx2mefj6lg.?1780933223",
+        "call": "Early money",
+        "conviction": 35,
+        "price": 0.00139951
+      }
+    ]
   }
 ]
