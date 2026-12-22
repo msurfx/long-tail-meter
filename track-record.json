@@ -263,5 +263,58 @@
         "price": 0.00139951
       }
     ]
+  },
+  {
+    "date": "2026-12-21",
+    "at": "2026-12-21T17:49:57.512Z",
+    "sol": 57.3,
+    "narrative": "Political",
+    "picks": [
+      {
+        "coinId": "useless-3",
+        "symbol": "USELESS",
+        "name": "Useless Coin",
+        "image": "https://coin-images.coingecko.com/coins/images/55684/large/coingeckoupdate.png?1755203747",
+        "call": "Momentum",
+        "conviction": 55,
+        "price": 0.119673
+      },
+      {
+        "coinId": "bonk",
+        "symbol": "BONK",
+        "name": "Bonk",
+        "image": "https://coin-images.coingecko.com/coins/images/28600/large/bonk.jpg?1696527587",
+        "call": "Momentum",
+        "conviction": 47,
+        "price": 0.00000191
+      },
+      {
+        "coinId": "fartcoin",
+        "symbol": "FARTCOIN",
+        "name": "Fartcoin",
+        "image": "https://coin-images.coingecko.com/coins/images/50891/large/fart.jpg?1729503972",
+        "call": "Momentum",
+        "conviction": 47,
+        "price": 0.064078
+      },
+      {
+        "coinId": "thetrumptoken",
+        "symbol": "GREAT",
+        "name": "TheTrumpToken",
+        "image": "https://coin-images.coingecko.com/coins/images/51333/large/GREAT.png?1730797570",
+        "call": "Early money",
+        "conviction": 38,
+        "price": 17.11
+      },
+      {
+        "coinId": "jotchua",
+        "symbol": "JOTCHUA",
+        "name": "Jotchua",
+        "image": "https://coin-images.coingecko.com/coins/images/102173683/large/jnbudk9jp2bjbfk0w6lx2mefj6lg.?1780933223",
+        "call": "Early money",
+        "conviction": 32,
+        "price": 0.00124172
+      }
+    ]
   }
 ]
