@@ -316,5 +316,58 @@
         "price": 0.00124172
       }
     ]
+  },
+  {
+    "date": "2026-12-22",
+    "at": "2026-12-22T15:46:45.472Z",
+    "sol": 57.56,
+    "narrative": "Pump.fun",
+    "picks": [
+      {
+        "coinId": "bonk",
+        "symbol": "BONK",
+        "name": "Bonk",
+        "image": "https://coin-images.coingecko.com/coins/images/28600/large/bonk.jpg?1696527587",
+        "call": "Momentum",
+        "conviction": 49,
+        "price": 0.00000189
+      },
+      {
+        "coinId": "pudgy-penguins",
+        "symbol": "PENGU",
+        "name": "Pudgy Penguins",
+        "image": "https://coin-images.coingecko.com/coins/images/52622/large/PUDGY_PENGUINS_PENGU_PFP.png?1733809110",
+        "call": "Momentum",
+        "conviction": 45,
+        "price": 0.00305547
+      },
+      {
+        "coinId": "super-inu-2",
+        "symbol": "SI",
+        "name": "Super Inu",
+        "image": "https://coin-images.coingecko.com/coins/images/102178943/large/q628w8jis4oj4kojo982rwo68rje.?1790746669",
+        "call": "Momentum",
+        "conviction": 44,
+        "price": 0.0096979
+      },
+      {
+        "coinId": "the-official-67-coin",
+        "symbol": "67",
+        "name": "The Official 67 Coin",
+        "image": "https://coin-images.coingecko.com/coins/images/69386/large/dextools-67-pfp.png?1766482275",
+        "call": "Early money",
+        "conviction": 37,
+        "price": 0.00082454
+      },
+      {
+        "coinId": "teh-epik-duck",
+        "symbol": "EPIK",
+        "name": "TEH EPIK DUCK",
+        "image": "https://coin-images.coingecko.com/coins/images/36823/large/EpikDuck-PFP.JPG?1736975507",
+        "call": "Early money",
+        "conviction": 36,
+        "price": 0.00154787
+      }
+    ]
   }
 ]
