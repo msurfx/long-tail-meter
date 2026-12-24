@@ -369,5 +369,58 @@
         "price": 0.00154787
       }
     ]
+  },
+  {
+    "date": "2026-12-23",
+    "at": "2026-12-23T15:42:15.716Z",
+    "sol": 58.07,
+    "narrative": "Political",
+    "picks": [
+      {
+        "coinId": "useless-3",
+        "symbol": "USELESS",
+        "name": "Useless Coin",
+        "image": "https://coin-images.coingecko.com/coins/images/55684/large/coingeckoupdate.png?1755203747",
+        "call": "Momentum",
+        "conviction": 58,
+        "price": 0.107244
+      },
+      {
+        "coinId": "the-official-67-coin",
+        "symbol": "67",
+        "name": "The Official 67 Coin",
+        "image": "https://coin-images.coingecko.com/coins/images/69386/large/dextools-67-pfp.png?1766482275",
+        "call": "Momentum",
+        "conviction": 55,
+        "price": 0.00134357
+      },
+      {
+        "coinId": "pudgy-penguins",
+        "symbol": "PENGU",
+        "name": "Pudgy Penguins",
+        "image": "https://coin-images.coingecko.com/coins/images/52622/large/PUDGY_PENGUINS_PENGU_PFP.png?1733809110",
+        "call": "Momentum",
+        "conviction": 54,
+        "price": 0.00314218
+      },
+      {
+        "coinId": "super-inu-2",
+        "symbol": "SI",
+        "name": "Super Inu",
+        "image": "https://coin-images.coingecko.com/coins/images/102178943/large/q628w8jis4oj4kojo982rwo68rje.?1790746669",
+        "call": "Breakout",
+        "conviction": 41,
+        "price": 0.01128725
+      },
+      {
+        "coinId": "anonymous-cat",
+        "symbol": "ZCAT",
+        "name": "Anonymous Cat",
+        "image": "https://coin-images.coingecko.com/coins/images/102176753/large/zcat.webp?1788637007",
+        "call": "Early money",
+        "conviction": 41,
+        "price": 0.01594015
+      }
+    ]
   }
 ]
