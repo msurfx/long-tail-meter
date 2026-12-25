@@ -422,5 +422,58 @@
         "price": 0.01594015
       }
     ]
+  },
+  {
+    "date": "2026-12-24",
+    "at": "2026-12-24T15:37:22.934Z",
+    "sol": 61.66,
+    "narrative": "Dogs",
+    "picks": [
+      {
+        "coinId": "official-trump",
+        "symbol": "TRUMP",
+        "name": "Official Trump",
+        "image": "https://coin-images.coingecko.com/coins/images/53746/large/trump.png?1737171561",
+        "call": "Momentum",
+        "conviction": 62,
+        "price": 0.779408
+      },
+      {
+        "coinId": "useless-3",
+        "symbol": "USELESS",
+        "name": "Useless Coin",
+        "image": "https://coin-images.coingecko.com/coins/images/55684/large/coingeckoupdate.png?1755203747",
+        "call": "Momentum",
+        "conviction": 61,
+        "price": 0.118324
+      },
+      {
+        "coinId": "moonbirds",
+        "symbol": "BIRB",
+        "name": "Moonbirds",
+        "image": "https://coin-images.coingecko.com/coins/images/69732/large/birb-logo.jpg?1759413928",
+        "call": "Momentum",
+        "conviction": 59,
+        "price": 0.108807
+      },
+      {
+        "coinId": "kekius-maximus-4",
+        "symbol": "KM",
+        "name": "Kekius Maximus",
+        "image": "https://coin-images.coingecko.com/coins/images/53232/large/LOGO_%282%29.jpg?1735809709",
+        "call": "Breakout",
+        "conviction": 51,
+        "price": 0.00018786
+      },
+      {
+        "coinId": "guacamole",
+        "symbol": "GUAC",
+        "name": "Guacamole",
+        "image": "https://coin-images.coingecko.com/coins/images/30119/large/Guacamole_Twitter_Icon.png?1715041813",
+        "call": "Early money",
+        "conviction": 48,
+        "price": 1.0993e-8
+      }
+    ]
   }
 ]
