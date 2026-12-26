@@ -475,5 +475,58 @@
         "price": 1.0993e-8
       }
     ]
+  },
+  {
+    "date": "2026-12-25",
+    "at": "2026-12-25T15:37:53.575Z",
+    "sol": 60.96,
+    "narrative": "Pump.fun",
+    "picks": [
+      {
+        "coinId": "official-trump",
+        "symbol": "TRUMP",
+        "name": "Official Trump",
+        "image": "https://coin-images.coingecko.com/coins/images/53746/large/trump.png?1737171561",
+        "call": "Momentum",
+        "conviction": 56,
+        "price": 0.762357
+      },
+      {
+        "coinId": "moonbirds",
+        "symbol": "BIRB",
+        "name": "Moonbirds",
+        "image": "https://coin-images.coingecko.com/coins/images/69732/large/birb-logo.jpg?1759413928",
+        "call": "Momentum",
+        "conviction": 52,
+        "price": 0.110136
+      },
+      {
+        "coinId": "bonk",
+        "symbol": "BONK",
+        "name": "Bonk",
+        "image": "https://coin-images.coingecko.com/coins/images/28600/large/bonk.jpg?1696527587",
+        "call": "Momentum",
+        "conviction": 49,
+        "price": 0.00000198
+      },
+      {
+        "coinId": "kekius-maximus-4",
+        "symbol": "KM",
+        "name": "Kekius Maximus",
+        "image": "https://coin-images.coingecko.com/coins/images/53232/large/LOGO_%282%29.jpg?1735809709",
+        "call": "Breakout",
+        "conviction": 49,
+        "price": 0.00046829
+      },
+      {
+        "coinId": "jotchua",
+        "symbol": "JOTCHUA",
+        "name": "Jotchua",
+        "image": "https://coin-images.coingecko.com/coins/images/102173683/large/jnbudk9jp2bjbfk0w6lx2mefj6lg.?1780933223",
+        "call": "Early money",
+        "conviction": 39,
+        "price": 0.00127525
+      }
+    ]
   }
 ]
