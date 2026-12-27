@@ -528,5 +528,58 @@
         "price": 0.00127525
       }
     ]
+  },
+  {
+    "date": "2026-12-26",
+    "at": "2026-12-26T14:50:40.492Z",
+    "sol": 60.13,
+    "narrative": "Pump.fun",
+    "picks": [
+      {
+        "coinId": "official-trump",
+        "symbol": "TRUMP",
+        "name": "Official Trump",
+        "image": "https://coin-images.coingecko.com/coins/images/53746/large/trump.png?1737171561",
+        "call": "Momentum",
+        "conviction": 56,
+        "price": 0.753176
+      },
+      {
+        "coinId": "useless-3",
+        "symbol": "USELESS",
+        "name": "Useless Coin",
+        "image": "https://coin-images.coingecko.com/coins/images/55684/large/coingeckoupdate.png?1755203747",
+        "call": "Momentum",
+        "conviction": 56,
+        "price": 0.124644
+      },
+      {
+        "coinId": "bonk",
+        "symbol": "BONK",
+        "name": "Bonk",
+        "image": "https://coin-images.coingecko.com/coins/images/28600/large/bonk.jpg?1696527587",
+        "call": "Momentum",
+        "conviction": 54,
+        "price": 0.00000195
+      },
+      {
+        "coinId": "just-buy-1-worth-of-this-coin",
+        "symbol": "$1",
+        "name": "just buy $1 worth of this coin",
+        "image": "https://coin-images.coingecko.com/coins/images/52145/large/1_Logo_200x200.jpg?1732652309",
+        "call": "Breakout",
+        "conviction": 52,
+        "price": 0.00068172
+      },
+      {
+        "coinId": "teh-epik-duck",
+        "symbol": "EPIK",
+        "name": "TEH EPIK DUCK",
+        "image": "https://coin-images.coingecko.com/coins/images/36823/large/EpikDuck-PFP.JPG?1736975507",
+        "call": "Early money",
+        "conviction": 38,
+        "price": 0.00161557
+      }
+    ]
   }
 ]
