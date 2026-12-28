@@ -581,5 +581,58 @@
         "price": 0.00161557
       }
     ]
+  },
+  {
+    "date": "2026-12-27",
+    "at": "2026-12-27T15:15:21.718Z",
+    "sol": 60.42,
+    "narrative": "Pump.fun",
+    "picks": [
+      {
+        "coinId": "official-trump",
+        "symbol": "TRUMP",
+        "name": "Official Trump",
+        "image": "https://coin-images.coingecko.com/coins/images/53746/large/trump.png?1737171561",
+        "call": "Momentum",
+        "conviction": 54,
+        "price": 0.75087
+      },
+      {
+        "coinId": "pippin",
+        "symbol": "PIPPIN",
+        "name": "pippin",
+        "image": "https://coin-images.coingecko.com/coins/images/51589/large/pippin_logo.png?1731570163",
+        "call": "Momentum",
+        "conviction": 54,
+        "price": 0.01195454
+      },
+      {
+        "coinId": "anonymous-cat",
+        "symbol": "ZCAT",
+        "name": "Anonymous Cat",
+        "image": "https://coin-images.coingecko.com/coins/images/102176753/large/zcat.webp?1788637007",
+        "call": "Momentum",
+        "conviction": 50,
+        "price": 0.01961174
+      },
+      {
+        "coinId": "opium-bird",
+        "symbol": "OPIUMBIRD",
+        "name": "Opium Bird",
+        "image": "https://coin-images.coingecko.com/coins/images/71798/large/photo_2026-01-25_08-52-49.jpg?1769428507",
+        "call": "Breakout",
+        "conviction": 42,
+        "price": 0.00099225
+      },
+      {
+        "coinId": "bluzo",
+        "symbol": "BLZ",
+        "name": "Bluzo",
+        "image": "https://coin-images.coingecko.com/coins/images/102179747/large/IMG_1933.jpeg?1792939647",
+        "call": "Early money",
+        "conviction": 39,
+        "price": 0.00204133
+      }
+    ]
   }
 ]
