@@ -634,5 +634,58 @@
         "price": 0.00204133
       }
     ]
+  },
+  {
+    "date": "2026-12-28",
+    "at": "2026-12-28T18:53:37.246Z",
+    "sol": 59.04,
+    "narrative": "Pump.fun",
+    "picks": [
+      {
+        "coinId": "troll-2",
+        "symbol": "TROLL",
+        "name": "TROLL",
+        "image": "https://coin-images.coingecko.com/coins/images/55282/large/Untitled_design.png?1777015928",
+        "call": "Momentum",
+        "conviction": 53,
+        "price": 0.02779041
+      },
+      {
+        "coinId": "useless-3",
+        "symbol": "USELESS",
+        "name": "Useless Coin",
+        "image": "https://coin-images.coingecko.com/coins/images/55684/large/coingeckoupdate.png?1755203747",
+        "call": "Momentum",
+        "conviction": 52,
+        "price": 0.112078
+      },
+      {
+        "coinId": "official-trump",
+        "symbol": "TRUMP",
+        "name": "Official Trump",
+        "image": "https://coin-images.coingecko.com/coins/images/53746/large/trump.png?1737171561",
+        "call": "Momentum",
+        "conviction": 49,
+        "price": 0.73178
+      },
+      {
+        "coinId": "thetrumptoken",
+        "symbol": "GREAT",
+        "name": "TheTrumpToken",
+        "image": "https://coin-images.coingecko.com/coins/images/51333/large/GREAT.png?1730797570",
+        "call": "Early money",
+        "conviction": 35,
+        "price": 17.34
+      },
+      {
+        "coinId": "jotchua",
+        "symbol": "JOTCHUA",
+        "name": "Jotchua",
+        "image": "https://coin-images.coingecko.com/coins/images/102173683/large/jnbudk9jp2bjbfk0w6lx2mefj6lg.?1780933223",
+        "call": "Early money",
+        "conviction": 33,
+        "price": 0.00124209
+      }
+    ]
   }
 ]
