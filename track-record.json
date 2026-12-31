@@ -740,5 +740,58 @@
         "price": 0.00119747
       }
     ]
+  },
+  {
+    "date": "2026-12-30",
+    "at": "2026-12-30T15:58:23.619Z",
+    "sol": 59.95,
+    "narrative": "Pump.fun",
+    "picks": [
+      {
+        "coinId": "pudgy-penguins",
+        "symbol": "PENGU",
+        "name": "Pudgy Penguins",
+        "image": "https://coin-images.coingecko.com/coins/images/52622/large/PUDGY_PENGUINS_PENGU_PFP.png?1733809110",
+        "call": "Momentum",
+        "conviction": 56,
+        "price": 0.0035245
+      },
+      {
+        "coinId": "dogwifcoin",
+        "symbol": "WIF",
+        "name": "dogwifhat",
+        "image": "https://coin-images.coingecko.com/coins/images/33566/large/dogwifhat.jpg?1702499428",
+        "call": "Momentum",
+        "conviction": 54,
+        "price": 0.118303
+      },
+      {
+        "coinId": "bonk",
+        "symbol": "BONK",
+        "name": "Bonk",
+        "image": "https://coin-images.coingecko.com/coins/images/28600/large/bonk.jpg?1696527587",
+        "call": "Momentum",
+        "conviction": 49,
+        "price": 0.00000197
+      },
+      {
+        "coinId": "blood-client",
+        "symbol": "BLOOD",
+        "name": "Blood Client",
+        "image": "https://coin-images.coingecko.com/coins/images/102180859/large/4hc4qvlodbhzgg4jgzdjzf7c9l9k.?1798542647",
+        "call": "Breakout",
+        "conviction": 48,
+        "price": 0.00032419
+      },
+      {
+        "coinId": "comedian",
+        "symbol": "BAN",
+        "name": "Comedian",
+        "image": "https://coin-images.coingecko.com/coins/images/51100/large/ban.jpg?1730085215",
+        "call": "Early money",
+        "conviction": 44,
+        "price": 0.105192
+      }
+    ]
   }
 ]
